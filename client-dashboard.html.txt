@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FitLife Dashboard</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+
+    <style>
+      body {
+        font-family: "Cairo", sans-serif;
+        scroll-behavior: smooth;
+        background-color: #111827;
+        /* gray-900 */
+      }
+
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: #1f2937;
+        /* gray-800 */
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: #374151;
+        /* gray-700 */
+        border-radius: 10px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: #4b5563;
+        /* gray-600 */
+      }
+
+      .sidebar-link.active,
+      .mobile-nav-link.active {
+        background-color: #10b981;
+        /* emerald-500 */
+        color: white;
+      }
+
+      .sidebar-link.active i {
+        color: white;
+      }
+
+      .progress-circle {
+        transform: rotate(-90deg);
+      }
+
+      .progress-circle-bar {
+        transition: stroke-dashoffset 0.8s ease-out;
+      }
+
+      .component-fade-in {
+        animation: fadeIn 0.5s ease-in-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(15px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .workout-checkbox:checked + label {
+        text-decoration: line-through;
+        color: #6b7280;
+        /* gray-500 */
+      }
+
+      .workout-checkbox:checked + label .fa-circle {
+        color: #10b981;
+        /* emerald-500 */
+      }
+
+      input:disabled,
+      select:disabled,
+      textarea:disabled {
+        background-color: #4b5563;
+        cursor: not-allowed;
+      }
+    </style>
+  </head>
+
+  <body class="text-white">
+    <div class="flex h-screen bg-gray-900">
+      <aside
+        id="sidebar"
+        class="hidden md:flex flex-col items-center w-20 bg-gray-800 text-gray-400 space-y-6 py-8"
+      >
+        <h1 class="text-2xl font-bold text-emerald-400">F</h1>
+        <nav class="flex flex-col items-center space-y-4 flex-grow">
+          <a
+            href="#"
+            class="sidebar-link p-3 rounded-lg hover:bg-emerald-600 hover:text-white transition-colors"
+            data-component="dashboard"
+            title="Dashboard"
+          >
+            <i class="fas fa-home fa-lg w-6 text-center"></i>
+          </a>
+          <a
+            href="#"
+            class="sidebar-link p-3 rounded-lg hover:bg-emerald-600 hover:text-white transition-colors"
+            data-component="mealPlan"
+            title="Meal Plan"
+          >
+            <i class="fas fa-utensils fa-lg w-6 text-center"></i>
+          </a>
+          <a
+            href="#"
+            class="sidebar-link p-3 rounded-lg hover:bg-emerald-600 hover:text-white transition-colors"
+            data-component="workoutPlan"
+            title="Workout Plan"
+          >
+            <i class="fas fa-dumbbell fa-lg w-6 text-center"></i>
+          </a>
+        </nav>
+        <div class="flex flex-col items-center space-y-4">
+          <button
+            id="lang-switcher"
+            class="bg-gray-700 hover:bg-gray-600 px-3 py-2 text-sm rounded-full font-bold transition-colors"
+          >
+            EN
+          </button>
+
+          <button
+          onclick="window.location.href='client-plan.html'"
+            class="navigateToPlan group flex items-center justify-center gap-2 bg-emerald-500 text-white font-medium px-4 py-2 rounded-lg shadow-sm hover:bg-emerald-600 hover:shadow-md active:scale-95 transition-all duration-200 w-full sm:w-auto hidden md:flex"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+            عرض الخطة
+          </button>
+
+          <a
+            href="#"
+            class="sidebar-link"
+            data-component="profile"
+            title="Profile"
+          >
+            <img
+              id="user-avatar-desktop"
+              src="https://i.pravatar.cc/150?u=hima"
+              alt="User Avatar"
+              class="w-10 h-10 rounded-full border-2 border-emerald-400"
+            />
+          </a>
+          <button
+          onclick="window.location.href='login.html'"
+            class="bg-gray-700 hover:bg-gray-600 px-3 py-2 text-sm rounded-full font-bold transition-colors"
+            id="logout"
+          >
+            Logout
+          </button>
+        </div>
+      </aside>
+
+      <div class="flex-1 flex flex-col overflow-hidden">
+        <header
+          class="p-4 md:hidden bg-gray-800 flex justify-between items-center"
+        >
+          <h1 class="text-xl font-bold text-emerald-400">FitAPP</h1>
+          <div class="flex items-center gap-2">
+            <!-- ✅ زرار عرض الخطة -->
+            <button
+              class="navigateToPlan flex items-center gap-2 bg-emerald-500 text-white font-medium px-3 py-1 rounded-lg shadow-md hover:bg-emerald-600 active:scale-95 transition-all duration-200 text-sm"
+            >
+              <i class="fas fa-bars"></i>
+              <span>عرض الخطة</span>
+            </button>
+
+            <!-- زرار اللغة -->
+            <button
+              id="lang-switcher-mobile"
+              class="bg-gray-700 hover:bg-gray-600 px-3 py-1 text-sm rounded-full font-bold transition-colors"
+            >
+              EN
+            </button>
+
+            <!-- صورة البروفايل -->
+            <a
+              href="#"
+              class="inline-block"
+              data-component="profile"
+              title="Profile"
+            >
+              <img
+                id="user-avatar-mobile"
+                src="https://i.pravatar.cc/150?u=hima"
+                alt="User Avatar"
+                class="w-8 h-8 rounded-full border-2 border-emerald-400"
+              />
+            </a>
+          </div>
+        </header>
+        <main
+          id="app-container"
+          class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-900 p-4 md:p-8"
+        ></main>
+
+        <nav class="md:hidden bg-gray-800 flex justify-around p-2">
+          <a
+            href="#"
+            class="mobile-nav-link flex-1 text-center p-2 rounded-lg hover:bg-emerald-600 hover:text-white transition-colors"
+            data-component="dashboard"
+            ><i class="fas fa-home"></i
+          ></a>
+          <a
+            href="#"
+            class="mobile-nav-link flex-1 text-center p-2 rounded-lg hover:bg-emerald-600 hover:text-white transition-colors"
+            data-component="mealPlan"
+            ><i class="fas fa-utensils"></i
+          ></a>
+          <a
+            href="#"
+            class="mobile-nav-link flex-1 text-center p-2 rounded-lg hover:bg-emerald-600 hover:text-white transition-colors"
+            data-component="workoutPlan"
+            ><i class="fas fa-dumbbell"></i
+          ></a>
+          <a
+            href="#"
+            class="mobile-nav-link flex-1 text-center p-2 rounded-lg hover:bg-emerald-600 hover:text-white transition-colors"
+            data-component="profile"
+            ><i class="fas fa-user"></i
+          ></a>
+        </nav>
+      </div>
+    </div>
+
+    <template id="dashboard-template">
+      <div class="component-fade-in">
+        <h1
+          class="text-3xl md:text-4xl font-bold mb-2"
+          id="welcome-message"
+        ></h1>
+        <p class="text-gray-400 mb-8" data-translate="dashboard_subtitle"></p>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div
+            class="bg-gray-800 p-6 rounded-2xl flex flex-col items-center justify-center"
+          >
+            <h3
+              class="text-xl font-bold mb-4"
+              data-translate="calories_today"
+            ></h3>
+            <div class="relative w-48 h-48">
+              <svg class="w-full h-full" viewBox="0 0 100 100">
+                <circle
+                  class="text-gray-700"
+                  stroke-width="10"
+                  cx="50"
+                  cy="50"
+                  r="40"
+                  fill="transparent"
+                ></circle>
+                <circle
+                  id="calorie-progress-circle"
+                  class="progress-circle text-emerald-400 progress-circle-bar"
+                  stroke-width="10"
+                  stroke-linecap="round"
+                  cx="50"
+                  cy="50"
+                  r="40"
+                  fill="transparent"
+                  stroke-dasharray="251.2"
+                  stroke-dashoffset="251.2"
+                ></circle>
+              </svg>
+              <div
+                class="absolute inset-0 flex flex-col items-center justify-center"
+              >
+                <span
+                  id="calories-consumed"
+                  class="text-3xl font-bold text-white"
+                ></span>
+                <span class="text-gray-400" data-translate="of"></span>
+                <span
+                  id="calories-target"
+                  class="text-lg font-bold text-gray-400"
+                ></span>
+              </div>
+            </div>
+          </div>
+          <div class="bg-gray-800 p-6 rounded-2xl">
+            <h3
+              class="text-xl font-bold mb-4"
+              data-translate="macros_target"
+            ></h3>
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span data-translate="protein"></span
+                  ><span id="protein-progress-text"></span>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-2.5">
+                  <div
+                    id="protein-progress-bar"
+                    class="bg-sky-500 h-2.5 rounded-full"
+                    style="width: 0%"
+                  ></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span data-translate="carbs"></span
+                  ><span id="carbs-progress-text"></span>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-2.5">
+                  <div
+                    id="carbs-progress-bar"
+                    class="bg-amber-500 h-2.5 rounded-full"
+                    style="width: 0%"
+                  ></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span data-translate="fats"></span
+                  ><span id="fats-progress-text"></span>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-2.5">
+                  <div
+                    id="fats-progress-bar"
+                    class="bg-red-500 h-2.5 rounded-full"
+                    style="width: 0%"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="bg-gray-800 p-6 rounded-2xl flex flex-col items-center justify-center text-center"
+          >
+            <h3 class="text-xl font-bold mb-4" data-translate="burn_rate"></h3>
+            <i class="fas fa-fire-alt text-5xl text-orange-500 mb-2"></i>
+            <p class="text-gray-400" data-translate="target_burn"></p>
+            <p id="target-burn" class="text-2xl font-bold text-white"></p>
+            <p class="text-gray-400 mt-2" data-translate="actual_burn"></p>
+            <p id="actual-burn" class="text-2xl font-bold text-emerald-400"></p>
+          </div>
+        </div>
+      </div>
+    </template>
+    <template id="mealPlan-template">
+      <div class="component-fade-in">
+        <h1 class="text-3xl font-bold mb-6" data-translate="nav_meal_plan"></h1>
+        <div id="meals-container" class="space-y-6"></div>
+      </div>
+    </template>
+    <template id="workoutPlan-template">
+      <div class="component-fade-in">
+        <h1
+          class="text-3xl font-bold mb-6"
+          data-translate="nav_workout_plan"
+        ></h1>
+        <p class="text-gray-400 mb-6" data-translate="workout_subtitle"></p>
+        <div id="workout-days-container" class="space-y-6"></div>
+      </div>
+    </template>
+    <template id="profile-template">
+      <div class="component-fade-in">
+        <h1 class="text-3xl font-bold mb-6" data-translate="nav_profile"></h1>
+        <div class="bg-gray-800 p-6 rounded-2xl">
+          <form id="profile-form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label
+                for="profile-name"
+                class="block mb-2 text-sm"
+                data-translate="full_name"
+              ></label
+              ><input
+                type="text"
+                id="profile-name"
+                class="bg-gray-700 border border-gray-600 text-white rounded-lg block w-full p-2.5"
+                disabled
+              />
+            </div>
+            <div>
+              <label
+                for="profile-phone"
+                class="block mb-2 text-sm"
+                data-translate="phone_number"
+              ></label
+              ><input
+                type="tel"
+                id="profile-phone"
+                class="bg-gray-700 border border-gray-600 text-white rounded-lg block w-full p-2.5"
+                disabled
+              />
+            </div>
+            <div>
+              <label
+                for="profile-birthdate"
+                class="block mb-2 text-sm"
+                data-translate="birth_date"
+              ></label
+              ><input
+                type="date"
+                id="profile-birthdate"
+                class="bg-gray-700 border border-gray-600 text-white rounded-lg block w-full p-2.5"
+                disabled
+              />
+            </div>
+            <div>
+              <label
+                for="profile-gender"
+                class="block mb-2 text-sm"
+                data-translate="gender"
+              ></label
+              ><select
+                id="profile-gender"
+                class="bg-gray-700 border border-gray-600 text-white rounded-lg block w-full p-2.5"
+                disabled
+              ></select>
+            </div>
+            <div>
+              <label
+                for="profile-height"
+                class="block mb-2 text-sm"
+                data-translate="height_cm"
+              ></label
+              ><input
+                type="number"
+                id="profile-height"
+                class="bg-gray-700 border border-gray-600 text-white rounded-lg block w-full p-2.5"
+                disabled
+              />
+            </div>
+            <div>
+              <label
+                for="profile-weight"
+                class="block mb-2 text-sm"
+                data-translate="weight_kg"
+              ></label
+              ><input
+                type="number"
+                id="profile-weight"
+                class="bg-gray-700 border border-gray-600 text-white rounded-lg block w-full p-2.5"
+                disabled
+              />
+            </div>
+
+            <div
+              class="md:col-span-2 flex justify-end space-x-4 space-x-reverse"
+            >
+              <button
+                type="button"
+                id="edit-profile-btn"
+                class="text-white bg-gray-600 hover:bg-gray-700 font-medium rounded-lg text-sm px-5 py-2.5"
+                data-translate="edit_btn"
+              ></button>
+              <button
+                type="submit"
+                id="save-profile-btn"
+                class="text-white bg-emerald-600 hover:bg-emerald-700 font-medium rounded-lg text-sm px-5 py-2.5 hidden"
+                data-translate="save_btn"
+              ></button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </template>
+    <script>
+      const staticData = {
+        user: {
+          name: "Ahmed Mohamed",
+          phone: "01012345678",
+          birthdate: "2000-05-10",
+          gender: "1",
+          height: 178,
+          weight: 75,
+        },
+        dashboard: {
+          caloriesConsumed: 1850,
+          caloriesTarget: 2400,
+          protein: 120,
+          proteinTarget: 160,
+          carbs: 210,
+          carbsTarget: 300,
+          fats: 55,
+          fatsTarget: 70,
+          targetBurn: 2500,
+          actualBurn: 2200,
+        },
+
+        meals: [
+          {
+            name: "Breakfast",
+            foods: ["4 Eggs", "2 Bread", "Cheese"],
+          },
+          {
+            name: "Lunch",
+            foods: ["Chicken", "Rice", "Salad"],
+          },
+        ],
+
+        workouts: [
+          {
+            day: "Push Day",
+            exercises: [
+              {
+                name: "Bench Press",
+                sets: 4,
+                reps: 12,
+              },
+              {
+                name: "Shoulder Press",
+                sets: 3,
+                reps: 10,
+              },
+            ],
+          },
+        ],
+      };
+      // حفظ الدوال الأصلية
+      const originalLog = console.log;
+      const originalWarn = console.warn;
+      const originalError = console.error;
+
+      console.log = function (...args) {
+        if (args[0]?.toString().includes("cdn.tailwindcss.com")) return;
+        if (args[0]?.toString().includes("Translation not found")) return;
+        if (args[0]?.toString().includes("not found")) return;
+        originalLog.apply(console, args);
+      };
+
+      console.warn = function (...args) {
+        if (args[0]?.toString().includes("not found")) return;
+        originalWarn.apply(console, args);
+      };
+
+      console.error = function (...args) {
+        if (args[0]?.toString().includes("Translation not found")) return;
+        originalError.apply(console, args);
+      };
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const translations = {
+          en: {
+            nav_dashboard: "Dashboard",
+            nav_meal_plan: "Meal Plan",
+            nav_workout_plan: "Workout Plan",
+            nav_profile: "Profile",
+            lang_switcher: "AR",
+            welcome: "Welcome",
+            dashboard_subtitle:
+              "Here's your progress summary for today. Keep it up!",
+            calories_today: "Calories Today",
+            of: "of",
+            macros_target: "Daily Macros Target",
+            protein: "Protein",
+            carbs: "Carbs",
+            fats: "Fats",
+            gram_short: "g",
+            burn_rate: "Daily Burn Rate",
+            target_burn: "Target Burn",
+            actual_burn: "Actual Burn",
+            calories_unit: "kcal",
+            meal: "Meal",
+            workout_subtitle: "Check off your exercises as you complete them.",
+            sets: "sets",
+            reps: "reps",
+            full_name: "Full Name",
+            phone_number: "Phone Number",
+            birth_date: "Birth Date",
+            gender: "Gender",
+            male: "Male",
+            female: "Female",
+            edit_btn: "Edit",
+            save_btn: "Save Changes",
+            profile_updated: "Profile updated successfully!",
+            height_cm: "Height (cm)",
+            weight_kg: "Weight (kg)",
+            activity_level: "Activity Level",
+            act_sedentary: "Sedentary (desk job)",
+            act_light: "Beginner (exercise 1-3 times/week)",
+            act_moderate: "Intermediate (exercise 4-5 times/week)",
+            act_active: "Advanced0. (intense exercise daily)",
+            loading_data: "Loading data...",
+            error_loading: "Error loading data",
+            retry: "Retry",
+            no_meals: "No meal data available",
+            no_workouts: "No workout data available",
+            water_consumption: "Water Consumption",
+            daily_goal: "Daily Goal",
+            total_today: "Total Today",
+            percent: "Percent",
+            cup_100: "Cup 100ml",
+            cup_200: "Cup 200ml",
+            cup_300: "Cup 300ml",
+            server_error_default:
+              "An error occurred while loading data from the server. Please check your internet connection and try again.",
+          },
+          ar: {
+            nav_dashboard: "الرئيسية",
+            nav_meal_plan: "خطة الوجبات",
+            nav_workout_plan: "خطة التمارين",
+            nav_profile: "ملفي الشخصي",
+            lang_switcher: "EN",
+            welcome: "أهلاً بك",
+            dashboard_subtitle:
+              "هذا هو ملخص تقدمك اليوم. استمر في العمل الرائع!",
+            calories_today: "سعرات اليوم",
+            of: "من",
+            macros_target: "الماكروز اليومية",
+            protein: "بروتين",
+            carbs: "كربوهيدرات",
+            fats: "دهون",
+            gram_short: "جم",
+            burn_rate: "معدل الحرق اليومي",
+            target_burn: "الحرق المستهدف",
+            actual_burn: "الحرق الفعلي",
+            calories_unit: "kcal",
+            meal: "وجبة",
+            workout_subtitle: "ضع علامة على التمارين التي أكملتها.",
+            sets: "مجموعات",
+            reps: "تكرار",
+            full_name: "الاسم الكامل",
+            phone_number: "رقم الهاتف",
+            birth_date: "تاريخ الميلاد",
+            gender: "الجنس",
+            male: "ذكر",
+            female: "أنثى",
+            edit_btn: "تعديل",
+            save_btn: "حفظ التغييرات",
+            profile_updated: "تم تحديث الملف الشخصي بنجاح!",
+            height_cm: "الطول (سم)",
+            weight_kg: "الوزن (كجم)",
+            activity_level: "مستوى النشاط",
+            act_sedentary: "خامل (وظيفة مكتبية)",
+            act_light: "مبتدئ (تمرين 1-3 أيام/أسبوع)",
+            act_moderate: "متوسط (تمرين 4-5 أيام/أسبوع)",
+            act_active: "متقدم (تمرين يومي)",
+            loading_data: "جاري تحميل البيانات...",
+            error_loading: "حدث خطأ في تحميل البيانات",
+            retry: "إعادة المحاولة",
+            no_meals: "لا توجد بيانات وجبات متاحة",
+            no_workouts: "لا توجد بيانات تمارين متاحة",
+            total_today: "إجمالي اليوم",
+            water_consumption: "استهلاك المياه",
+            daily_goal: "الهدف اليومي",
+            percent: "النسبة",
+            cup_100: "كوب 100ml",
+            cup_200: "كوب 200ml",
+            cup_300: "كوب 300ml",
+            server_error_default:
+              "حدث خطأ في تحميل البيانات من الخادم. يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.",
+          },
+        };
+
+        const fitCache = { userData: null, lang: null };
+
+        const renderMealPlan = (
+          meals,
+          lang = "ar",
+          containerId = "meals-container"
+        ) => {
+          const container = document.getElementById(containerId);
+          if (!container) {
+            console.error("Meals container not found");
+            return;
+          }
+
+          container.innerHTML = "";
+
+          meals.forEach((meal) => {
+            const mealName =
+              meal.meal_name?.name || (lang === "ar" ? "وجبة" : "Meal");
+            const mealTime = meal.meal_time || "";
+            const notes = meal.notes || "";
+
+            const foodsHtml = (meal.plan_meal_foods || [])
+              .map((f) => {
+                const foodName = f.food?.name || "";
+                const quantity = f.quantity || 1;
+                const unit =
+                  f.food_unit?.name || (lang === "ar" ? "حصة" : "serving");
+                return `
+          <li class="flex justify-between bg-gray-700 p-2 rounded-lg">
+            <span>${foodName}</span>
+            <span>${quantity} ${unit}</span>
+          </li>
+        `;
+              })
+              .join("");
+
+            const mealCard = `
+      <div class="bg-gray-800 p-4 rounded-xl shadow-md">
+        <h3 class="text-lg font-bold mb-2">${mealName} ${
+              mealTime ? `- ${mealTime}` : ""
+            }</h3>
+        ${notes ? `<p class="text-sm text-gray-400 mb-2">${notes}</p>` : ""}
+        <ul class="space-y-2">${foodsHtml}</ul>
+      </div>
+    `;
+
+            container.insertAdjacentHTML("beforeend", mealCard);
+          });
+        };
+
+        const appState = {
+          lang: localStorage.getItem("fitAppLang") || "ar",
+          activeComponent: "dashboard",
+          userData: staticData.user,
+
+          mealPlan: {
+            meals: [
+              {
+                name: "Breakfast",
+                time: "08:00 AM",
+                notes: "High protein breakfast",
+                items: [
+                  {
+                    food: "Eggs",
+                    quantity: 4,
+                    unit: "pcs",
+                  },
+                  {
+                    food: "Bread",
+                    quantity: 2,
+                    unit: "slices",
+                  },
+                  {
+                    food: "Cheese",
+                    quantity: 50,
+                    unit: "g",
+                  },
+                ],
+              },
+
+              {
+                name: "Lunch",
+                time: "03:00 PM",
+                notes: "Main meal",
+                items: [
+                  {
+                    food: "Chicken Breast",
+                    quantity: 250,
+                    unit: "g",
+                  },
+                  {
+                    food: "Rice",
+                    quantity: 200,
+                    unit: "g",
+                  },
+                  {
+                    food: "Salad",
+                    quantity: 1,
+                    unit: "plate",
+                  },
+                ],
+              },
+            ],
+          },
+
+          workoutPlan: [
+            {
+              day: {
+                ar: "يوم الدفع",
+                en: "Push Day",
+              },
+
+              exercises: [
+                {
+                  name: {
+                    ar: "بنش بريس",
+                    en: "Bench Press",
+                  },
+
+                  sets: 4,
+                  reps: 12,
+                },
+
+                {
+                  name: {
+                    ar: "ضغط كتف",
+                    en: "Shoulder Press",
+                  },
+
+                  sets: 3,
+                  reps: 10,
+                },
+              ],
+            },
+
+            {
+              day: {
+                ar: "يوم السحب",
+                en: "Pull Day",
+              },
+
+              exercises: [
+                {
+                  name: {
+                    ar: "سحب أرضي",
+                    en: "Barbell Row",
+                  },
+
+                  sets: 4,
+                  reps: 10,
+                },
+              ],
+            },
+          ],
+
+          dailyProgress: {
+            total_amount_ml: 1200,
+            daily_goal_ml: 2000,
+            percent_achieved: 60,
+          },
+          activityLevels: {
+            actlvl001: "act_light",
+            actlvl002: "act_sedentary",
+            actlvl003: "act_moderate",
+            actlvl004: "act_active",
+          },
+        };
+
+        const App = {
+          init() {
+            this.setLanguage(appState.lang);
+            this.setupEventListeners();
+          },
+
+          t(key) {
+            const translation = translations[appState.lang][key];
+            if (!translation) {
+              console.warn(
+                `Translation not found for key: ${key} in language: ${appState.lang}`
+              );
+              return key;
+            }
+            return translation;
+          },
+          setLanguage(lang) {
+            appState.lang = lang;
+
+            localStorage.setItem("fitAppLang", lang);
+
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+            document.querySelectorAll("[data-translate]").forEach((el) => {
+              const tr = this.t(el.dataset.translate);
+
+              if (tr) {
+                el.textContent = tr;
+              }
+            });
+
+            document
+              .querySelectorAll("[data-translate-placeholder]")
+              .forEach((el) => {
+                const tr = this.t(el.dataset.translatePlaceholder);
+
+                if (tr) {
+                  el.placeholder = tr;
+                }
+              });
+
+            const switchText = this.t("lang_switcher");
+
+            const desktopBtn = document.getElementById("lang-switcher");
+            const mobileBtn = document.getElementById("lang-switcher-mobile");
+
+            if (desktopBtn) desktopBtn.textContent = switchText;
+            if (mobileBtn) mobileBtn.textContent = switchText;
+
+            this.render();
+          },
+          render() {
+            if (!appState.userData) {
+              return;
+            }
+            const container = document.getElementById("app-container");
+            container.innerHTML = "";
+            document
+              .querySelectorAll(".sidebar-link, .mobile-nav-link")
+              .forEach((link) => {
+                link.classList.toggle(
+                  "active",
+                  link.dataset.component === appState.activeComponent
+                );
+              });
+            const template = document.getElementById(
+              `${appState.activeComponent}-template`
+            );
+            if (!template) {
+              container.innerHTML = `<p>Error: Component "${appState.activeComponent}" not found.</p>`;
+              return;
+            }
+
+            const component = template.content.cloneNode(true);
+            container.appendChild(component);
+
+            container.querySelectorAll("[data-translate]").forEach((el) => {
+              const translation = this.t(el.dataset.translate);
+              if (translation) {
+                el.textContent = translation;
+              }
+            });
+            container
+              .querySelectorAll("[data-translate-placeholder]")
+              .forEach((el) => {
+                const translation = this.t(el.dataset.translatePlaceholder);
+                if (translation) {
+                  el.placeholder = translation;
+                }
+              });
+            const renderMethod = `render${
+              appState.activeComponent.charAt(0).toUpperCase() +
+              appState.activeComponent.slice(1)
+            }`;
+            if (typeof this[renderMethod] === "function") {
+              try {
+                this[renderMethod]();
+              } catch (error) {
+                console.error(
+                  "Error rendering component:",
+                  appState.activeComponent,
+                  error
+                );
+              }
+            } else {
+              console.error("Render method not found:", renderMethod);
+            }
+
+            const langSwitcherText = this.t("lang_switcher");
+            if (langSwitcherText) {
+              document.getElementById("lang-switcher").textContent =
+                langSwitcherText;
+              document.getElementById("lang-switcher-mobile").textContent =
+                langSwitcherText;
+            }
+
+            // تحديث حالة الروابط النشطة
+            document
+              .querySelectorAll(".sidebar-link, .mobile-nav-link")
+              .forEach((link) => {
+                // إزالة الفئة النشطة من جميع الروابط
+                link.classList.remove("active");
+
+                // إضافة الفئة النشطة للرابط الحالي
+                if (link.dataset.component === appState.activeComponent) {
+                  link.classList.add("active");
+                }
+
+                // تحديث العنوان
+                if (link.title) {
+                  const titleTranslation = this.t(
+                    `nav_${link.dataset.component}`
+                  );
+                  if (titleTranslation) {
+                    link.title = titleTranslation;
+                  }
+                }
+              });
+          },
+          renderDashboard() {
+            const welcomeEl = document.getElementById("welcome-message");
+            if (welcomeEl) {
+              welcomeEl.textContent = `${this.t("welcome")}, ${
+                appState.userData.name || ""
+              }`;
+            }
+            document.body.dir = appState.lang === "ar" ? "rtl" : "ltr";
+            const data = staticData.dashboard;
+
+            document.getElementById("calories-consumed").textContent =
+              data.caloriesConsumed;
+
+            document.getElementById("calories-target").textContent =
+              data.caloriesTarget + " kcal";
+
+            const progress =
+              (data.caloriesConsumed / data.caloriesTarget) * 251.2;
+
+            document.getElementById(
+              "calorie-progress-circle"
+            ).style.strokeDashoffset = 251.2 - progress;
+
+            document.getElementById(
+              "protein-progress-text"
+            ).textContent = `${data.protein}/${data.proteinTarget}g`;
+
+            document.getElementById("protein-progress-bar").style.width =
+              (data.protein / data.proteinTarget) * 100 + "%";
+
+            document.getElementById(
+              "carbs-progress-text"
+            ).textContent = `${data.carbs}/${data.carbsTarget}g`;
+
+            document.getElementById("carbs-progress-bar").style.width =
+              (data.carbs / data.carbsTarget) * 100 + "%";
+
+            document.getElementById(
+              "fats-progress-text"
+            ).textContent = `${data.fats}/${data.fatsTarget}g`;
+
+            document.getElementById("fats-progress-bar").style.width =
+              (data.fats / data.fatsTarget) * 100 + "%";
+
+            document.getElementById("target-burn").textContent =
+              data.targetBurn + " kcal";
+
+            document.getElementById("actual-burn").textContent =
+              data.actualBurn + " kcal";
+            const water = appState.dailyProgress || {
+              total_amount_ml: 0,
+              daily_goal_ml: 2000,
+              percent_achieved: 0,
+            };
+
+            const container = document.getElementById("app-container");
+            if (!container) return;
+
+            container.innerHTML = `
+    <div class="text-center py-8">
+      <h2 class="text-2xl font-bold">
+        ${this.t("welcome")}, ${appState.userData.name || ""}
+      </h2>
+    </div>
+
+    <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- 🎯 كارت الهدف اليومي -->
+      <div class="bg-gradient-to-r from-blue-500 to-cyan-500 shadow-lg rounded-2xl p-6 text-white text-center">
+        <h3 class="text-2xl font-bold mb-4">🎯 ${this.t("daily_goal")}</h3>
+        <p class="text-5xl font-extrabold tracking-wide text-white mb-4">2000 ml</p>
+        <div class="bg-white/20 rounded-xl p-4">
+          <h4 class="text-lg font-semibold mb-2">💧 استهلاكك اليوم</h4>
+          <p class="text-3xl font-bold text-white">
+            <span id="today-consumption">0</span> 
+          </p>
+          <p class="text-sm text-gray-200 mt-1">حتى الآن</p>
+        </div>
+      </div>
+
+      <!-- 💧 كارت الاستهلاك -->
+      <div id="water-card" class="bg-gradient-to-r from-blue-500 to-cyan-500 shadow-lg rounded-2xl p-6 text-white w-80">
+        <h3 class="text-lg font-semibold mb-4">💧 ${this.t(
+          "water_consumption"
+        )}</h3>
+        <p class="text-lg mb-2">إجمالي اليوم:
+          <span id="total-water" class="font-bold text-2xl">${
+            water.total_amount_ml
+          } ml</span>
+        </p>
+        <div class="flex gap-2 mt-4">
+          <button id="btn100" class="bg-white text-blue-600 px-3 py-2 rounded-xl shadow hover:bg-gray-100">كوب 100ml</button>
+          <button id="btn200" class="bg-white text-blue-600 px-3 py-2 rounded-xl shadow hover:bg-gray-100">كوب 200ml</button>
+          <button id="btn300" class="bg-white text-blue-600 px-3 py-2 rounded-xl shadow hover:bg-gray-100">كوب 300ml</button>
+        </div>
+        <button id="btn-save" class="mt-4 w-full bg-green-500 hover:bg-green-600 text-white py-2 rounded-xl font-bold">حفظ</button>
+        <div class="w-full bg-white/30 rounded-full h-4 mt-4">
+          <div id="progress-bar" class="bg-white h-4 rounded-full transition-all duration-500"
+               style="width:${water.percent_achieved}%"></div>
+        </div>
+        <p class="text-sm mt-2">النسبة: <span id="progress-percent" class="font-bold">${
+          water.percent_achieved
+        }%</span></p>
+      </div>
+    </div>
+  `;
+
+            let total = water.total_amount_ml || 0;
+            const goal = water.daily_goal_ml || 2000;
+
+            // تحديث الواجهة
+            const updateUI = () => {
+              const percent = Math.min(100, Math.round((total / goal) * 100));
+              const totalEl = document.getElementById("total-water");
+              const progressBar = document.getElementById("progress-bar");
+              const progressPercent =
+                document.getElementById("progress-percent");
+              if (totalEl) totalEl.textContent = total + " ml";
+              if (progressBar) progressBar.style.width = percent + "%";
+              if (progressPercent) progressPercent.textContent = percent + "%";
+            };
+
+            // أزرار الإضافة
+            document.getElementById("btn100")?.addEventListener("click", () => {
+              total += 100;
+              updateUI();
+            });
+            document.getElementById("btn200")?.addEventListener("click", () => {
+              total += 200;
+              updateUI();
+            });
+            document.getElementById("btn300")?.addEventListener("click", () => {
+              total += 300;
+              updateUI();
+            });
+            document
+              .getElementById("btn-save")
+              ?.addEventListener("click", () => {});
+          },
+          renderMealPlan() {
+            const container = document.getElementById("meals-container");
+            document.body.dir = appState.lang === "ar" ? "rtl" : "ltr";
+            if (!container) return;
+            container.innerHTML = "";
+            if (!appState.mealPlan || !appState.mealPlan.meals) {
+              container.innerHTML = `<p class="text-gray-400 l-center">${this.t(
+                "no_meals"
+              )}</p>`;
+              return;
+            }
+            appState.mealPlan.meals.forEach((meal, index) => {
+              const mealCard = document.createElement("div");
+              mealCard.className = "bg-gray-800 p-6 rounded-2xl";
+              let itemsHtml = meal.items
+                .map(
+                  (item) =>
+                    `<li class="flex justify-between items-center text-gray-300 py-2 border-b border-gray-700">
+            <span>${item.food} <small>(${item.quantity} ${item.unit})</small></span>
+          </li>`
+                )
+                .join("");
+
+              const mealName = meal.name || `${this.t("meal")} ${index + 1}`;
+
+              mealCard.innerHTML = `
+      <h3 class="text-xl font-bold text-emerald-400 mb-4">${mealName} ${
+                meal.time ? `(${meal.time})` : ""
+              }</h3>
+      <ul class="space-y-2">${itemsHtml}</ul>
+      ${
+        meal.notes
+          ? `<p class="text-sm text-gray-400 mt-2">${meal.notes}</p>`
+          : ""
+      }
+    `;
+              container.appendChild(mealCard);
+            });
+          },
+          renderWorkoutPlan() {
+            const container = document.getElementById("workout-days-container");
+            if (!container) {
+              console.warn(
+                "Workout days container not found (maybe template not loaded yet)"
+              );
+              return;
+            }
+            container.innerHTML = "";
+            document.body.dir = appState.lang === "ar" ? "rtl" : "ltr";
+            if (
+              !appState.workoutPlan ||
+              !Array.isArray(appState.workoutPlan) ||
+              appState.workoutPlan.length === 0
+            ) {
+              console.warn("No workout plan data available");
+              container.innerHTML = `<p class="text-gray-400 text-center">${this.t(
+                "no_workouts"
+              )}</p>`;
+              return;
+            }
+
+            appState.workoutPlan.forEach((day) => {
+              const dayCard = document.createElement("div");
+              dayCard.className = "bg-gray-800 p-6 rounded-2xl mb-6 shadow-lg";
+
+              if (!day.exercises || day.exercises.length === 0) {
+                dayCard.innerHTML = `
+        <h3 class="text-xl font-bold mb-4">${
+          day.day[appState.lang] || day.day.en
+        }</h3>
+        <p class="text-gray-400 text-center">
+          ${
+            this.t("rest_day") ||
+            (appState.lang === "ar" ? "يوم راحة" : "Rest Day")
+          }
+        </p>
+      `;
+                container.appendChild(dayCard);
+                return;
+              }
+
+              const notesHtml = day.notes
+                ? `<p class="text-sm text-gray-400 mb-3">${day.notes}</p>`
+                : "";
+
+              const exercisesHtml = day.exercises
+                .map((ex) => {
+                  const exerciseName =
+                    ex.name?.[appState.lang] || ex.name?.en || "Exercise";
+                  const sets = ex.sets || 1;
+                  const reps = ex.reps || "-";
+                  const exNotes = ex.notes
+                    ? `<p class="text-xs text-gray-500 mt-1">${ex.notes}</p>`
+                    : "";
+
+                  const imageButton = ex.image_url
+                    ? `<button onclick="window.open('${
+                        ex.image_url
+                      }', '_blank')" 
+            class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-2 rounded-xl text-sm mr-2 shadow-md">
+            🖼 ${
+              this.t("view_image") ||
+              (appState.lang === "ar" ? "عرض الصورة" : "View Image")
+            }
+          </button>`
+                    : "";
+
+                  const videoButton = ex.video_url
+                    ? `<button onclick="window.open('${
+                        ex.video_url
+                      }', '_blank')" 
+            class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded-xl text-sm shadow-md">
+            🎥 ${
+              this.t("watch_video") ||
+              (appState.lang === "ar" ? "شاهد الفيديو" : "Watch Video")
+            }
+          </button>`
+                    : "";
+
+                  return `
+        <li class="flex flex-col md:flex-row md:items-center md:justify-between py-4 border-b border-gray-700 last:border-0">
+          <div>
+            <p class="font-bold text-white text-lg">${exerciseName}</p>
+            <p class="text-sm text-gray-400">${sets} ${this.t(
+                    "sets"
+                  )} × ${reps} ${this.t("reps")}</p>
+            ${exNotes}
+          </div>
+          <div class="mt-3 md:mt-0 flex space-x-2 space-x-reverse">
+            ${imageButton}
+            ${videoButton}
+          </div>
+        </li>
+      `;
+                })
+                .join("");
+
+              dayCard.innerHTML = `
+      <h3 class="text-xl font-bold mb-4 border-b border-gray-600 pb-2">
+        ${day.day[appState.lang] || day.day.en}
+      </h3>
+      ${notesHtml}
+      <ul>${exercisesHtml}</ul>
+    `;
+
+              container.appendChild(dayCard);
+            });
+          },
+          renderProfile() {
+            const user = appState.userData;
+            if (!user) {
+              return;
+            }
+            document.getElementById("profile-name").value = user.name || "";
+            document.getElementById("profile-phone").value = user.phone || "";
+            document.getElementById("profile-birthdate").value =
+              user.birthdate || "";
+            document.getElementById("profile-height").value = user.height || "";
+            document.getElementById("profile-weight").value = user.weight || "";
+            const genderSelect = document.getElementById("profile-gender");
+            genderSelect.innerHTML = `<option value="1">${this.t(
+              "male"
+            )}</option><option value="0">${this.t("female")}</option>`;
+            const genderValue = user.gender || "1";
+            genderSelect.value = genderValue;
+            const editBtn = document.getElementById("edit-profile-btn");
+            const saveBtn = document.getElementById("save-profile-btn");
+            const inputs = document.querySelectorAll(
+              "#profile-form input, #profile-form select"
+            );
+            editBtn.addEventListener("click", () => {
+              inputs.forEach((input) => (input.disabled = false));
+              editBtn.classList.add("hidden");
+            });
+            document
+              .getElementById("profile-form")
+              .addEventListener("submit", async (e) => {
+                e.preventDefault();
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i>`;
+                const updatedData = {
+                  clientId: appState.userData?.id,
+                  name: document.getElementById("profile-name").value,
+                  phone: document.getElementById("profile-phone").value,
+                  birthdate: document.getElementById("profile-birthdate").value,
+                  gender: document.getElementById("profile-gender").value,
+                  height: document.getElementById("profile-height").value,
+                  weight: document.getElementById("profile-weight").value,
+                };
+                appState.userData = {
+                  ...appState.userData,
+                  ...updatedData,
+                };
+
+                alert(this.t("profile_updated"));
+
+                inputs.forEach((input) => (input.disabled = true));
+
+                saveBtn.classList.add("hidden");
+
+                editBtn.classList.remove("hidden");
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = this.t("save_btn");
+              });
+          },
+          setupEventListeners() {
+            const handleLanguageSwitch = () =>
+              this.setLanguage(appState.lang === "ar" ? "en" : "ar");
+            document
+              .getElementById("lang-switcher")
+              .addEventListener("click", handleLanguageSwitch);
+            document
+              .getElementById("lang-switcher-mobile")
+              .addEventListener("click", handleLanguageSwitch);
+            const retryBtn = document.getElementById("retry-btn");
+            if (retryBtn) {
+              retryBtn.addEventListener("click", async () => {
+                try {
+                  this.setLanguage(appState.lang);
+                } catch (error) {}
+              });
+            }
+            const navLinks = document.querySelectorAll("a[data-component]");
+            navLinks.forEach((link) => {
+              link.addEventListener("click", (e) => {
+                e.preventDefault();
+                const component = link.dataset.component;
+                if (component !== appState.activeComponent) {
+                  appState.activeComponent = component;
+                  this.render();
+                  document.getElementById("app-container").scrollTop = 0;
+                }
+              });
+            });
+            document.body.addEventListener("click", (e) => {
+              const navLink = e.target.closest("a[data-component]");
+              if (navLink) {
+                if (navLink.dataset.component !== appState.activeComponent) {
+                  e.preventDefault();
+                  appState.activeComponent = navLink.dataset.component;
+                  this.render();
+                  document.getElementById("app-container").scrollTop = 0;
+                }
+              }
+            });
+          },
+        };
+        App.init();
+      });
+    </script>
+  </body>
+</html>

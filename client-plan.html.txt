@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FitAPP - Client Plan</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+
+    <style>
+      body {
+        font-family: "Cairo", sans-serif;
+        background-color: #111827;
+        color: #d1d5db;
+      }
+
+      .plan-header {
+        background-image: linear-gradient(
+            rgba(17, 24, 39, 0.8),
+            rgba(17, 24, 39, 0.8)
+          ),
+          url("https://images.unsplash.com/photo-1549060279-7e168fcee0c2?q=80&w=2070&auto=format&fit=crop");
+        background-size: cover;
+        background-position: center;
+      }
+
+      .meal-card,
+      .workout-day-card {
+        background-color: #1f2937;
+        border: 1px solid #374151;
+        border-radius: 1rem;
+        overflow: hidden;
+        transition: transform 0.3s, box-shadow 0.3s;
+      }
+
+      .meal-card:hover,
+      .workout-day-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .workout-table th {
+        text-align: start;
+        padding: 12px 16px;
+        background-color: #374151;
+        color: #d1d5db;
+      }
+
+      .workout-table td {
+        padding: 12px 16px;
+        border-top: 1px solid #374151;
+      }
+
+      .workout-table tr:hover {
+        background-color: #2b3748;
+      }
+
+      .exercise-image {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 0.5rem;
+        border: 2px solid #374151;
+      }
+
+      .meal-item-icon {
+        color: #10b981;
+      }
+    </style>
+  </head>
+
+  <body class="antialiased">
+    <div
+      id="report-container"
+      class="max-w-7xl mx-auto p-4 md:p-8 opacity-0 transition-opacity duration-500"
+    >
+      <header class="plan-header text-center p-8 md:p-12 rounded-2xl mb-8">
+        <h1
+          class="text-4xl md:text-5xl font-black text-white"
+          id="client-name"
+        ></h1>
+        <p class="text-xl text-emerald-400 font-bold mt-2" id="plan-name"></p>
+        <p class="text-gray-400 mt-1" id="plan-date-range"></p>
+
+        <div class="flex justify-center gap-4 mt-4">
+          <button
+            onclick="window.location.href='client-dashboard.html'"
+            class="bg-blue-500 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-600"
+          >
+            العودة للداشبورد
+          </button>
+          <button
+            onclick="App.toggleLang()"
+            class="bg-gray-700 text-white px-4 py-2 rounded-lg shadow hover:bg-gray-600"
+          >
+            🌐 <span id="lang-label">English</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:gap-8">
+        <section>
+          <h2 class="text-3xl font-bold text-white mb-6 flex items-center">
+            <i class="fas fa-utensils text-emerald-400 mr-3"></i>
+            <span data-translate="meal_plan_title"></span>
+          </h2>
+          <div id="meal-plan-section" class="space-y-6"></div>
+        </section>
+
+        <section>
+          <h2 class="text-3xl font-bold text-white mb-6 flex items-center">
+            <i class="fas fa-dumbbell text-emerald-400 mr-3"></i>
+            <span data-translate="workout_plan_title"></span>
+          </h2>
+          <div id="workout-plan-section" class="space-y-6"></div>
+        </section>
+
+        <section>
+          <h2 class="text-3xl font-bold text-white mb-6 flex items-center">
+            <i class="fas fa-running text-emerald-400 mr-3"></i>
+            <span data-translate="cardio_plan_title"></span>
+          </h2>
+          <div id="cardio-plan-section" class="space-y-6"></div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const translations = {
+        en: {
+          meal_plan_title: "Daily Nutrition Plan",
+          workout_plan_title: "Training Program",
+          cardio_plan_title: "Cardio Program",
+          exercise: "Exercise",
+          sets: "Sets",
+          reps: "Reps",
+          rest: "Rest",
+          duration: "Duration",
+          cardioName: "Intensity",
+          plan_for: "Plan for",
+          loading_plan: "Loading plan...",
+          error_message: "Error fetching the plan.",
+          error_title: "Error",
+          plan_for: "Plan for",
+          duration: "Duration",
+          cardioName: "Cardio",
+          notes: "Notes",
+          exercise: "Exercise",
+          sets: "Sets",
+          reps: "Reps",
+          rest: "Rest",
+        },
+
+        ar: {
+          meal_plan_title: "خطة التغذية اليومية",
+          workout_plan_title: "برنامج التمارين",
+          cardio_plan_title: "برنامج الكارديو",
+          exercise: "التمرين",
+          sets: "المجموعات",
+          reps: "التكرارات",
+          rest: "الراحة",
+          duration: "المدة",
+          cardioName: "الشدة",
+          plan_for: "خطة لـ",
+          loading_plan: "جارٍ تحميل الخطة...",
+          error_message: "حدث خطأ أثناء تحميل الخطة.",
+          error_title: "خطأ",
+          plan_for: "الخطة للعميل",
+          duration: "المدة",
+          cardioName: "الكارديو",
+          notes: "ملاحظات",
+          exercise: "التمرين",
+          sets: "المجموعات",
+          reps: "التكرارات",
+          rest: "الراحة",
+        },
+      };
+      const demoPlan = {
+        clientName: "Mohamed Gamal",
+        planName: {
+          ar: "خطة تضخيم",
+          en: "Bulking Plan",
+        },
+        dateRange: {
+          ar: "2026/05/01 - 2026/06/01",
+          en: "2026/05/01 - 2026/06/01",
+        },
+        mealPlan: [
+          {
+            name: {
+              ar: "الفطار",
+              en: "Breakfast",
+            },
+            items: [
+              {
+                name: {
+                  ar: "بيض",
+                  en: "Eggs",
+                },
+                quantity: "4 pcs",
+              },
+            ],
+          },
+        ],
+        workoutPlan: [
+          {
+            day: {
+              ar: "صدر",
+              en: "Chest",
+            },
+            weekDay: "Monday",
+            exercises: [
+              {
+                name: {
+                  ar: "Bench Press",
+                  en: "Bench Press",
+                },
+                sets: 4,
+                reps: 12,
+                rest: "60s",
+                notes: {
+                  ar: "تحكم في الحركة",
+                  en: "Control the movement",
+                },
+              },
+            ],
+          },
+        ],
+        cardioPlan: [
+          {
+            day: {
+              ar: "كارديو",
+              en: "Cardio",
+            },
+            weekDay: "Friday",
+            items: [
+              {
+                cardioName: "Walking",
+                duration: "20 min",
+                notes: "Low intensity",
+              },
+            ],
+          },
+        ],
+      };
+      function goToPage(page) {
+        console.log(page);
+      }
+      document.addEventListener("DOMContentLoaded", () => {
+        const translations = {
+          en: {
+            loading_plan: "Loading Your Plan...",
+            meal_plan_title: "Daily Nutrition Plan",
+            workout_plan_title: "Training Program",
+            exercise: "Exercise",
+            cardio_plan_title: "Cardio Program",
+            sets: "Sets",
+            reps: "Reps",
+            rest: "Rest",
+            notes: "Notes",
+            error_title: "Plan Not Found",
+            error_message: "No plan available to display",
+            plan_for: "Plan for",
+            cardioName: "Cardio Name",
+            duration: "Duration",
+            notes: "Notes",
+          },
+          ar: {
+            loading_plan: "جاري تحميل خطتك...",
+            meal_plan_title: "خطة التغذية اليومية",
+            workout_plan_title: "برنامج التمارين",
+            exercise: "التمرين",
+            sets: "المجموعات",
+            reps: "التكرارات",
+            rest: "الراحة",
+            notes: "ملاحظات",
+            cardio_plan_title: "برنامج الكارديو",
+            error_title: "لم يتم العثور على الخطة",
+            error_message: "لا توجد خطة متاحة للعرض",
+            plan_for: "خطة لـ",
+            cardioName: "اسم الكارديو",
+            duration: "المدة",
+            notes: "ملاحظات",
+          },
+        };
+        window.App = {
+          state: { lang: "ar", planData: null },
+          t(key) {
+            return translations[this.state.lang][key] || key;
+          },
+
+          async init() {
+            const lang = App.state.lang || "ar";
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+            document.getElementById("lang-label").textContent =
+              lang === "ar" ? "English" : "العربية";
+            this.state.planData = demoPlan;
+            this.renderReport();
+          },
+          showError(message) {
+            const container = document.getElementById("report-container");
+            container.innerHTML = `<div class="text-center py-20">
+      <i class="fas fa-exclamation-triangle text-6xl text-red-500 mb-4"></i>
+      <h2 class="text-3xl font-bold text-white">${this.t("error_title")}</h2>
+      <p class="text-gray-400 mt-2">${message || this.t("error_message")}</p>
+    </div>`;
+            container.style.opacity = 1;
+          },
+          renderReport() {
+            const data = this.state.planData;
+            const lang = this.state.lang;
+
+            document.getElementById("client-name").textContent = `${this.t(
+              "plan_for"
+            )} ${data.clientName}`;
+            document.getElementById("plan-name").textContent =
+              data.planName[lang];
+            document.getElementById("plan-date-range").textContent =
+              data.dateRange[lang];
+
+            const mealContainer = document.getElementById("meal-plan-section");
+            mealContainer.innerHTML = "";
+            data.mealPlan.forEach((meal) => {
+              const itemsHtml = meal.items
+                .map(
+                  (item) => `
+        <li class="flex justify-between py-2">
+          <span class="flex-1">${item.name[lang]}</span>
+          <span class="font-mono text-gray-400">${item.quantity}</span>
+        </li>`
+                )
+                .join("");
+              mealContainer.innerHTML += `<div class="meal-card p-6">
+        <h3 class="text-2xl font-bold text-white mb-4">${meal.name[lang]}</h3>
+        <ul class="divide-y divide-gray-700">${itemsHtml}</ul>
+      </div>`;
+            });
+            const workoutContainer = document.getElementById(
+              "workout-plan-section"
+            );
+            workoutContainer.innerHTML = "";
+            data.workoutPlan.forEach((day) => {
+              const dayName = day.day[lang] || "اليوم";
+              const weekDayName = day.weekDay || "";
+              const exercisesHtml = day.exercises
+                .map(
+                  (ex) => `
+    <tr class="text-gray-300">
+      <td class="py-2">
+        <p class="font-bold text-white">${ex.name[lang] || "تمرين"}</p>
+      </td>
+      <td class="py-2 text-center">${ex.sets || 0}</td>
+      <td class="py-2 text-center">${ex.reps || 0}</td>
+      <td class="py-2 text-center">${ex.rest || "-"}</td>
+      <td class="py-2 text-left">${ex.notes?.[lang] || ""}</td>
+    </tr>
+  `
+                )
+                .join("");
+              workoutContainer.innerHTML += `
+    <div class="meal-card p-6">
+      <h3 class="text-2xl font-bold text-white mb-4">${dayName} (${weekDayName})</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full workout-table">
+          <thead>
+            <tr>
+              <th class="text-left">${App.t("exercise")}</th>
+              <th class="text-center">${App.t("sets")}</th>
+              <th class="text-center">${App.t("reps")}</th>
+              <th class="text-center">${App.t("rest")}</th>
+              <th class="text-left">${App.t("notes")}</th>
+            </tr>
+          </thead>
+          <tbody>${exercisesHtml}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+            });
+            const cardioContainer = document.getElementById(
+              "cardio-plan-section"
+            );
+            cardioContainer.innerHTML = "";
+            data.cardioPlan.forEach((c) => {
+              const itemsHtml = c.items
+                .map(
+                  (cd) => `
+  <tr class="text-gray-300">
+    <td class="py-2">${cd.cardioName}</td>
+    <td class="py-2 text-center">${cd.duration}</td>
+    <td class="py-2 text-left">${cd.notes || ""}</td>
+  </tr>
+`
+                )
+                .join("");
+              cardioContainer.innerHTML += `<div class="meal-card p-6">
+    <h3 class="text-2xl font-bold text-white mb-4">${c.day[lang]} (${
+                c.weekDay || ""
+              })</h3>
+    <div class="overflow-x-auto">
+      <table class="w-full workout-table">
+        <thead>
+  <tr>
+    <th class="text-left">${App.t("cardioName")}</th>
+    <th class="text-center">${App.t("duration")}</th>
+    <th class="text-left">${App.t("notes")}</th>
+  </tr>
+</thead>
+        <tbody>${itemsHtml}</tbody>
+      </table>
+    </div>
+  </div>`;
+            });
+            document.getElementById("report-container").style.opacity = 1;
+          },
+          toggleLang() {
+            App.state.lang = App.state.lang === "ar" ? "en" : "ar";
+            App.init();
+            document.documentElement.lang = App.state.lang;
+            document.documentElement.dir =
+              App.state.lang === "ar" ? "rtl" : "ltr";
+            document.getElementById("lang-label").textContent =
+              App.state.lang === "ar" ? "English" : "العربية";
+            if (App.state.planData) {
+              App.renderReport();
+            }
+          },
+        };
+        App.init();
+      });
+    </script>
+  </body>
+</html>

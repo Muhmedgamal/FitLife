@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FitLife - خطتك للياقة البدنية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        font-family: "Cairo", sans-serif;
+        scroll-behavior: smooth;
+      }
+      .hero-bg {
+        background-image: linear-gradient(
+            rgba(0, 0, 0, 0.7),
+            rgba(0, 0, 0, 0.7)
+          ),
+          url("https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=2070&auto=format&fit=crop");
+        background-size: cover;
+        background-position: center;
+      }
+      .form-step {
+        display: none;
+        animation: fadeIn 0.5s ease-in-out;
+      }
+      .form-step.active {
+        display: block;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .progress-bar-fill {
+        transition: width 0.4s ease-in-out;
+      }
+      .interactive-label {
+        border: 2px solid #4b5563;
+        transition: all 0.2s ease-in-out;
+      }
+      .interactive-label:hover {
+        border-color: #10b981;
+        transform: scale(1.05);
+      }
+      .interactive-label:has(input:checked) {
+        background-color: #10b981;
+        color: white;
+        border-color: #10b981;
+      }
+      .grid-colss-3 {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 300px));
+        justify-content: center;
+      }
+      #marginL {
+        margin-left: 2rem;
+      }
+    </style>
+  </head>
+
+  <body class="bg-gray-900 text-white">
+    <header
+      class="absolute top-0 left-0 w-full z-10 p-6 flex justify-between items-center"
+    >
+      <h2 class="text-3xl font-bold text-emerald-400">FitLife</h2>
+      <nav class="flex items-center space-x-6 space-x-reverse">
+        <div class="hidden md:flex items-center space-x-8 space-x-reverse">
+          <a
+            href="#hero"
+            data-translate="nav_home"
+            class="hover:text-emerald-400 transition-colors"
+            >الرئيسية</a
+          >
+          <a
+            href="#features"
+            data-translate="nav_features"
+            class="hover:text-emerald-400 transition-colors"
+            id="marginL"
+            >المميزات</a
+          >
+          <a
+            href="#quiz-section"
+            data-translate="nav_start_now"
+            class="bg-emerald-500 hover:bg-emerald-600 px-5 py-2 rounded-full font-bold transition-transform hover:scale-105"
+            >ابدأ الآن</a
+          >
+          <a
+            href="#"
+            onclick="window.location.replace('login.html'); return false;"
+            data-translate="nav_signin"
+            class="bg-gray-700 hover:bg-gray-600 px-5 py-2 rounded-full font-bold transition-transform hover:scale-105"
+          >
+            تسجيل الدخول
+          </a>
+        </div>
+        <button
+          id="lang-switcher"
+          class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-full font-bold transition-colors"
+        >
+          EN
+        </button>
+      </nav>
+    </header>
+
+    <main id="main-content"></main>
+
+    <script>
+      const translations = {
+        en: {
+          page_title: "FitLife - Your Fitness Plan",
+          nav_home: "Home",
+          nav_features: "Features",
+          nav_start_now: "Start Now",
+          nav_signin: "signin",
+          lang_switcher: "AR",
+          hero_title:
+            "Ready to <span class='text-emerald-400'>Achieve Your Goals</span>?",
+          hero_subtitle:
+            "Get a fully personalized fitness and nutrition plan. Answer a few quick questions and let's start your transformation journey.",
+          hero_cta: "Start Your Free Assessment",
+          features_title:
+            "Why Choose <span class='text-emerald-400'>FitLife</span>?",
+          features_subtitle: "We provide you with the tools for success.",
+          feature_1_title: "Custom Plans",
+          feature_1_desc:
+            "Workout and nutrition programs designed specifically for your goals and lifestyle.",
+          feature_1_icon: "📋",
+          feature_2_title: "Calorie Tracking",
+          feature_2_desc:
+            "An easy tool to log your meals and accurately track calories and nutrients.",
+          feature_2_icon: "🧮",
+          feature_3_title: "Motivation",
+          feature_3_desc:
+            "Join our community, share your progress, and get the support you need to keep going.",
+          feature_3_icon: "👥",
+          progress_text: "Step {current} of {total}",
+          prev_btn: "Previous",
+          next_btn: "Next",
+          submit_btn: "Submit My Info",
+          thank_you_title: "🎉 Thank You!",
+          thank_you_p1: "Your information has been received successfully.",
+          thank_you_p2:
+            "We are now preparing your custom plan and will send it to your email soon.",
+          footer_text: "&copy; 2025 FitLife. All rights reserved.",
+          meal_options: [
+            { value: "2", label: "2" },
+            { value: "3", label: "3" },
+            { value: "4", label: "4" },
+            { value: "more_than_4", label: "More than 4" },
+            { value: "flexible", label: "Flexible / doesn’t matter" },
+          ],
+          breakfast_preference_options: [
+            { value: "sweet", label: "Sweet" },
+            { value: "savory", label: "Savory" },
+            { value: "flexible", label: "Flexible" },
+          ],
+          placeholders: {
+            phone: "01105455455",
+            name: "John Doe",
+            birthdate: "MM/DD/YYYY",
+            height: "175",
+            weight: "80",
+            occupation: "Briefly describe your daily activity...",
+            injuries: "Example: disc bulge, knee pain, shoulder issues, etc.",
+            digestion: "Describe any issues here.",
+            meal_timing: "e.g., First at 9 AM – Last at 8 PM",
+            notes: "Anything else we should know?",
+          },
+        },
+        ar: {
+          page_title: "فيت لايف - خطتك للياقة البدنية",
+          nav_home: "الرئيسية",
+          nav_features: "المميزات",
+          nav_start_now: "ابدأ الآن",
+          nav_signin: "تسجيل الدخول",
+          lang_switcher: "EN",
+          hero_title:
+            "هل أنت مستعد <span class='text-emerald-400'>لتحقيق أهدافك</span>؟",
+          hero_subtitle:
+            "احصل على خطة لياقة بدنية وتغذية مخصصة بالكامل لك. أجب على بعض الأسئلة السريعة ودعنا نبدأ رحلة تحولك.",
+          hero_cta: "ابدأ تقييمك المجاني",
+          features_title:
+            "لماذا تختار <span class='text-emerald-400'>فيت لايف</span>؟",
+          features_subtitle: "نحن نقدم لك الأدوات اللازمة للنجاح.",
+          feature_1_title: "خطط مخصصة",
+          feature_1_desc:
+            "برامج تمارين وتغذية مصممة خصيصًا لتناسب أهدافك وأسلوب حياتك.",
+          feature_1_icon: "📋",
+          feature_2_title: "تتبع السعرات",
+          feature_2_desc:
+            "أداة سهلة لتسجيل وجباتك وتتبع السعرات الحرارية والمغذيات بدقة.",
+          feature_2_icon: "🧮",
+          feature_3_title: "دافع وحماس",
+          feature_3_desc:
+            "انضم لمجتمعنا، شارك تقدمك، واحصل على الدعم الذي تحتاجه للاستمرار.",
+          feature_3_icon: "👥",
+          progress_text: "الخطوة {current} من {total}",
+          prev_btn: "السابق",
+          next_btn: "التالي",
+          submit_btn: "أرسل بياناتي",
+          thank_you_title: "🎉 شكرًا لك!",
+          thank_you_p1: "تم استلام بياناتك بنجاح.",
+          thank_you_p2:
+            "نحن نعمل الآن على إعداد خطتك المخصصة وسنرسلها إلى بريدك الإلكتروني قريبًا.",
+          footer_text: "&copy; 2025 فيت لايف. جميع الحقوق محفوظة.",
+          meal_options: [
+            { value: "2", label: "٢" },
+            { value: "3", label: "٣" },
+            { value: "4", label: "٤" },
+            { value: "more_than_4", label: "أكثر من ٤" },
+            { value: "flexible", label: "مرن / لا يهم" },
+          ],
+          breakfast_preference_options: [
+            { value: "sweet", label: "فطور حلو" },
+            { value: "savory", label: "فطور مالح" },
+            { value: "flexible", label: "مرن / حسب المتاح" },
+          ],
+          placeholders: {
+            phone: "01105455455",
+            name: "محمد أحمد",
+            birthdate: "يوم/شهر/سنة",
+            height: "١٧٥",
+            weight: "٨٠",
+            occupation: "صف بإيجاز نشاطك اليومي...",
+            injuries: "مثال: انزلاق غضروفي، ألم الركبة، مشاكل الكتف...",
+            digestion: "اذكر الأطعمة التي تسبب مشاكل هضمية.",
+            meal_timing: "مثال: أول وجبة ٩ ص – آخر وجبة ٨ م",
+            notes: "أي ملاحظات أخرى تود إضافتها؟",
+          },
+        },
+      };
+
+      document.addEventListener("DOMContentLoaded", function () {
+        let currentLang = localStorage.getItem("lang") || "ar";
+        const apiData = {
+          hr_gender: [
+            { id: 1, type: { ar: "ذكر",    en: "Male"   } },
+            { id: 2, type: { ar: "أنثى",   en: "Female" } },
+          ],
+
+          fit_goals: [
+            { id: 1, goal_name: { ar: "خسارة وزن",      en: "Lose Weight"      } },
+            { id: 2, goal_name: { ar: "بناء عضلات",     en: "Build Muscle"     } },
+            { id: 3, goal_name: { ar: "الحفاظ على اللياقة", en: "Maintain Fitness" } },
+          ],
+
+          fit_training_routines: [
+            { id: 1, routine_name: { ar: "مبتدئ",    en: "Beginner"     } },
+            { id: 2, routine_name: { ar: "متوسط",    en: "Intermediate" } },
+            { id: 3, routine_name: { ar: "متقدم",    en: "Advanced"     } },
+          ],
+
+          fit_injuries: [
+            { id: 1, injury_name: { ar: "ألم الركبة",  en: "Knee Pain"  } },
+            { id: 2, injury_name: { ar: "ألم الظهر",   en: "Back Pain"  } },
+            { id: 3, injury_name: { ar: "ألم الكتف",   en: "Shoulder Pain" } },
+            { id: 4, injury_name: { ar: "انزلاق غضروفي", en: "Disc Bulge" } },
+            { id: 5, injury_name: { ar: "لا يوجد",    en: "None"       } },
+          ],
+
+          fit_diseases: [
+            { id: 1, disease_name: { ar: "سكري",           en: "Diabetes"        } },
+            { id: 2, disease_name: { ar: "ضغط الدم",       en: "Blood Pressure"  } },
+            { id: 3, disease_name: { ar: "أمراض القلب",    en: "Heart Disease"   } },
+            { id: 4, disease_name: { ar: "قولون عصبي",     en: "IBS"             } },
+            { id: 5, disease_name: { ar: "لا يوجد",        en: "None"            } },
+          ],
+
+          fit_allergies: [
+            { id: 1, allergy_name: { ar: "لبن / منتجات ألبان", en: "Dairy"       } },
+            { id: 2, allergy_name: { ar: "فول سوداني",          en: "Peanuts"     } },
+            { id: 3, allergy_name: { ar: "جلوتين",              en: "Gluten"      } },
+            { id: 4, allergy_name: { ar: "بيض",                 en: "Eggs"        } },
+            { id: 5, allergy_name: { ar: "مأكولات بحرية",       en: "Seafood"     } },
+            { id: 6, allergy_name: { ar: "لا يوجد",             en: "None"        } },
+          ],
+
+          fit_supplements: [
+            { id: 1, supplement_name: { ar: "بروتين",       en: "Protein"    } },
+            { id: 2, supplement_name: { ar: "كرياتين",      en: "Creatine"   } },
+            { id: 3, supplement_name: { ar: "فيتامينات",    en: "Vitamins"   } },
+            { id: 4, supplement_name: { ar: "أوميجا 3",     en: "Omega-3"    } },
+            { id: 5, supplement_name: { ar: "لا أتناول",    en: "None"       } },
+          ],
+
+          fit_food_suggestions: [
+            // Proteins
+            { food_id: 1,  food_name: { ar: "دجاج",           en: "Chicken"        }, category_name: "protien" },
+            { food_id: 2,  food_name: { ar: "لحم بقري",       en: "Beef"           }, category_name: "protien" },
+            { food_id: 3,  food_name: { ar: "تونة",           en: "Tuna"           }, category_name: "protien" },
+            { food_id: 4,  food_name: { ar: "بيض",            en: "Eggs"           }, category_name: "protien" },
+            { food_id: 5,  food_name: { ar: "سمك",            en: "Fish"           }, category_name: "protien" },
+            { food_id: 6,  food_name: { ar: "جبن قريش",       en: "Cottage Cheese" }, category_name: "protien" },
+            { food_id: 7,  food_name: { ar: "لحم ضأن",        en: "Lamb"           }, category_name: "protien" },
+            { food_id: 8,  food_name: { ar: "مأكولات بحرية",  en: "Seafood"        }, category_name: "protien" },
+            // Carbs
+            { food_id: 9,  food_name: { ar: "أرز",            en: "Rice"           }, category_name: "carbs" },
+            { food_id: 10, food_name: { ar: "خبز أسمر",       en: "Brown Bread"    }, category_name: "carbs" },
+            { food_id: 11, food_name: { ar: "معكرونة",        en: "Pasta"          }, category_name: "carbs" },
+            { food_id: 12, food_name: { ar: "بطاطا",          en: "Potato"         }, category_name: "carbs" },
+            { food_id: 13, food_name: { ar: "شوفان",          en: "Oats"           }, category_name: "carbs" },
+            { food_id: 14, food_name: { ar: "بطاطا حلوة",     en: "Sweet Potato"   }, category_name: "carbs" },
+            { food_id: 15, food_name: { ar: "عيش بلدي",       en: "Baladi Bread"   }, category_name: "carbs" },
+            { food_id: 16, food_name: { ar: "عدس",            en: "Lentils"        }, category_name: "carbs" },
+            // Fats
+            { food_id: 17, food_name: { ar: "أفوكادو",        en: "Avocado"        }, category_name: "fats" },
+            { food_id: 18, food_name: { ar: "مكسرات",         en: "Nuts"           }, category_name: "fats" },
+            { food_id: 19, food_name: { ar: "زيت زيتون",      en: "Olive Oil"      }, category_name: "fats" },
+            { food_id: 20, food_name: { ar: "زبدة فول سوداني",en: "Peanut Butter"  }, category_name: "fats" },
+            { food_id: 21, food_name: { ar: "بذور",           en: "Seeds"          }, category_name: "fats" },
+            { food_id: 22, food_name: { ar: "جوز",            en: "Walnuts"        }, category_name: "fats" },
+          ],
+
+          fit_fruits: [
+            { id: 1,  food_name: { ar: "تفاح",      en: "Apple"      } },
+            { id: 2,  food_name: { ar: "موز",        en: "Banana"     } },
+            { id: 3,  food_name: { ar: "برتقال",     en: "Orange"     } },
+            { id: 4,  food_name: { ar: "فراولة",     en: "Strawberry" } },
+            { id: 5,  food_name: { ar: "عنب",        en: "Grapes"     } },
+            { id: 6,  food_name: { ar: "مانجو",      en: "Mango"      } },
+            { id: 7,  food_name: { ar: "بطيخ",       en: "Watermelon" } },
+            { id: 8,  food_name: { ar: "خوخ",        en: "Peach"      } },
+            { id: 9,  food_name: { ar: "كيوي",       en: "Kiwi"       } },
+            { id: 10, food_name: { ar: "أناناس",     en: "Pineapple"  } },
+          ],
+
+          fit_vegetables: [
+            { id: 1,  food_name: { ar: "طماطم",          en: "Tomato"       } },
+            { id: 2,  food_name: { ar: "خيار",            en: "Cucumber"     } },
+            { id: 3,  food_name: { ar: "جزر",             en: "Carrot"       } },
+            { id: 4,  food_name: { ar: "خس",              en: "Lettuce"      } },
+            { id: 5,  food_name: { ar: "بروكلي",          en: "Broccoli"     } },
+            { id: 6,  food_name: { ar: "فلفل",            en: "Bell Pepper"  } },
+            { id: 7,  food_name: { ar: "كوسة",            en: "Zucchini"     } },
+            { id: 8,  food_name: { ar: "سبانخ",           en: "Spinach"      } },
+            { id: 9,  food_name: { ar: "فاصوليا خضراء",  en: "Green Beans"  } },
+            { id: 10, food_name: { ar: "ملوخية",          en: "Molokhia"     } },
+          ],
+        };
+        const mainContent = document.getElementById("main-content");
+        const langSwitcher = document.getElementById("lang-switcher");
+
+        function generatePageHTML(lang) {
+          const T = translations[lang];
+          return `
+                <section id="hero" class="hero-bg h-screen flex items-center justify-center text-center">
+                    <div class="px-4">
+                        <h1 class="text-5xl md:text-7xl font-black uppercase mb-4 leading-tight">${T.hero_title}</h1>
+                        <p class="text-lg md:text-xl max-w-3xl mx-auto mb-8 text-gray-300">${T.hero_subtitle}</p>
+                        <a href="#quiz-section" class="bg-emerald-500 text-white text-xl font-bold py-4 px-10 rounded-full uppercase hover:bg-emerald-600 transition-transform hover:scale-105 inline-block">${T.hero_cta}</a>
+                    </div>
+                </section>
+                
+                <section id="features" class="py-20 bg-gray-800">
+                    <div class="container mx-auto px-6 text-center">
+                        <h2 class="text-4xl font-bold mb-2">${T.features_title}</h2>
+                        <p class="text-gray-400 mb-12">${T.features_subtitle}</p>
+                        <div class="grid md:grid-cols-3 gap-8">
+                            <div class="bg-gray-900 p-8 rounded-xl shadow-lg"><div class="text-6xl mb-4">${T.feature_1_icon}</div><h3 class="text-2xl font-bold mb-2">${T.feature_1_title}</h3><p class="text-gray-400">${T.feature_1_desc}</p></div>
+                            <div class="bg-gray-900 p-8 rounded-xl shadow-lg"><div class="text-6xl mb-4">${T.feature_2_icon}</div><h3 class="text-2xl font-bold mb-2">${T.feature_2_title}</h3><p class="text-gray-400">${T.feature_2_desc}</p></div>
+                            <div class="bg-gray-900 p-8 rounded-xl shadow-lg"><div class="text-6xl mb-4">${T.feature_3_icon}</div><h3 class="text-2xl font-bold mb-2">${T.feature_3_title}</h3><p class="text-gray-400">${T.feature_3_desc}</p></div>
+                        </div>
+                    </div>
+                </section>
+                <section id="quiz-section" class="py-20">
+                    <div class="container mx-auto px-6">
+                        <div class="bg-gray-800 rounded-2xl shadow-2xl p-8 md:p-12 max-w-4xl mx-auto">
+                            <form id="quiz-form" novalidate>
+  <div id="step-nav" class="flex flex-wrap justify-center gap-2 mb-6"></div>                         
+  <div id="progress-container" class="mb-8">
+    <h3 class="text-center text-xl font-bold mb-2" id="progress-text"></h3>
+    <div class="w-full bg-gray-700 rounded-full h-4">
+      <div id="progress-bar" class="bg-emerald-500 h-4 rounded-full progress-bar-fill" style="width: 0%;"></div>
+    </div>
+  </div>
+  <div id="steps-container"></div>
+  <div class="flex justify-between mt-12">
+    <button type="button" id="btn-prev" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-full transition-colors" style="display: none;"></button>
+    <button type="button" id="btn-next" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-8 rounded-full transition-colors ml-auto"></button>
+    <button type="submit" id="btn-submit" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-8 rounded-full transition-colors ml-auto" style="display: none;"></button>
+  </div>
+</form>
+<div id="thank-you" class="text-center" style="display: none;">
+  <h2 class="text-4xl font-bold text-emerald-400 mb-4">${T.thank_you_title}</h2>
+  <p class="text-lg text-gray-300 mb-2">${T.thank_you_p1}</p>
+  <p class="text-lg text-gray-300">${T.thank_you_p2}</p>
+</div>
+                        </div>
+                    </div>
+                </section>
+                <footer class="bg-gray-800 border-t border-gray-700 py-6">
+                    <div class="container mx-auto text-center text-gray-400"><p>${T.footer_text}</p></div>
+                </footer>
+            `;
+        }
+
+        function buildPage(meta, lang) {
+          const t = translations[lang];
+          document.title = t.page_title;
+          document.getElementById("lang-switcher").textContent =
+            lang === "ar" ? "EN" : "AR";
+          const quizzes = [];
+
+          quizzes.push({
+            id: "name",
+            type: "text",
+            question: lang === "ar" ? "الاسم الكامل" : "Full Name",
+            placeholder: translations[lang].placeholders.name,
+            icon: "👤",
+          });
+          quizzes.push({
+            id: "phone",
+            type: "text",
+            question: lang === "ar" ? "رقم الهاتف" : "Phone Number",
+            placeholder: translations[lang].placeholders.phone,
+            icon: "📱",
+          });
+          quizzes.push({
+            id: "password",
+            type: "text",
+            question: lang === "ar" ? "ادخل كلمة السر" : "Enter password",
+            placeholder: translations[lang].placeholders.phone,
+            icon: "🔑",
+          });
+          quizzes.push({
+            id: "birthdate",
+            type: "date",
+            question: lang === "ar" ? "تاريخ الميلاد" : "Birth Date",
+            placeholder: translations[lang].placeholders.birthdate,
+            icon: "🎂",
+          });
+          quizzes.push({
+            id: "gender",
+            type: "radio",
+            icon: "🚻",
+            question: lang === "ar" ? "الجنس" : "Gender",
+            options: meta.hr_gender.map((x) => ({
+              value: x.id,
+              label: x.type[lang],
+            })),
+          });
+          quizzes.push({
+            id: "height",
+            type: "number",
+            question: lang === "ar" ? "الطول (سم)" : "Height (cm)",
+            placeholder: translations[lang].placeholders.height,
+            icon: "📏",
+          });
+          quizzes.push({
+            id: "weight",
+            type: "number",
+            question: lang === "ar" ? "الوزن (كجم)" : "Weight (kg)",
+            placeholder: translations[lang].placeholders.weight,
+            icon: "⚖️",
+          });
+          quizzes.push({
+            id: "fit_goals",
+            type: "radio",
+            icon: "🎯",
+            question: lang === "ar" ? "الهدف" : "Goal",
+            options: meta.fit_goals.map((x) => ({
+              value: x.id,
+              label: x.goal_name[lang],
+            })),
+          });
+          quizzes.push({
+            id: "Occupation",
+            type: "text",
+            icon: "🧑‍💼",
+            question:
+              lang === "ar"
+                ? "وصف الروتين اليومي / المهنة"
+                : "Occupation / Daily Routine Description",
+            placeholder: translations[lang].placeholders.occupation,
+          });
+
+          quizzes.push({
+            id: "fit_training_routines",
+            type: "checkbox",
+            question:
+              lang === "ar" ? "روتينك التدريبي الحالي" : "Training Routine",
+            options: meta.fit_training_routines.map((x) => ({
+              value: x.id,
+              label: x.routine_name[lang],
+            })),
+          });
+          quizzes.push({
+            id: "training_days",
+            type: "radio",
+            question:
+              lang === "ar"
+                ? "كم يوم في الأسبوع يمكنك التدرب فيه بشكل واقعي؟"
+                : "How many days per week can you train realistically?",
+            options: ["1", "2", "3", "4", "5+"].map((x) => ({
+              value: x,
+              label: x,
+            })),
+            icon: "👤",
+          });
+          quizzes.push({
+            id: "injuries",
+            type: "checkbox",
+            question:
+              lang === "ar"
+                ? "هل لديك أي إصابات أو قيود حركية؟"
+                : "Do you have any injuries or movement restrictions?",
+            options: meta.fit_injuries.map((x) => ({
+              value: x.id,
+              label: x.injury_name[lang],
+            })),
+          });
+          quizzes.push({
+            id: "medical",
+            type: "checkbox",
+            question:
+              lang === "ar"
+                ? "هل لديك حالات طبية؟"
+                : "Do you have any diagnosed medical conditions?",
+            options: meta.fit_diseases.map((x) => ({
+              value: x.id,
+              label: x.disease_name[lang],
+            })),
+          });
+          quizzes.push({
+            id: "allergies",
+            type: "checkbox",
+            question:
+              lang === "ar"
+                ? "هل لديك أي حساسية تجاه طعام معين؟"
+                : "Do you have any food allergies or intolerances?",
+            options: meta.fit_allergies.map((x) => ({
+              value: x.id,
+              label: x.allergy_name[lang],
+            })),
+          });
+          quizzes.push({
+            id: "fit_supplements",
+            type: "checkbox",
+            question:
+              lang === "ar"
+                ? "هل تتناول أي مكملات غذائية؟"
+                : "Are you taking any supplements or medications?",
+            options: meta.fit_supplements.map((x) => ({
+              value: x.id,
+              label: x.supplement_name[lang],
+            })),
+          });
+          quizzes.push(
+            ...buildFoodPreferenceQuestions(meta, "protien", "🍗", lang)
+          );
+          quizzes.push(
+            ...buildFoodPreferenceQuestions(meta, "carbs", "🍞", lang)
+          );
+          quizzes.push(
+            ...buildFoodPreferenceQuestions(meta, "fats", "🥑", lang)
+          );
+          quizzes.push({
+            id: "fruits_like",
+            type: "checkbox",
+            question:
+              lang === "ar"
+                ? "الفواكه التي تستمتع بأكلها بانتظام"
+                : "Fruits you enjoy eating regularly",
+            options: meta.fit_fruits.map((x) => ({
+              value: x.id,
+              label: x.food_name[lang],
+            })),
+          });
+          quizzes.push({
+            id: "vegetables_like",
+            type: "checkbox",
+            question:
+              lang === "ar"
+                ? "الخضروات التي تحبها أو تأكلها بانتظام"
+                : "Vegetables you like or eat regularly",
+            options: meta.fit_vegetables.map((x) => ({
+              value: x.id,
+              label: x.food_name[lang],
+            })),
+          });
+
+          quizzes.push({
+            id: "meal_count",
+            type: "radio",
+            question:
+              lang === "ar"
+                ? "كم عدد الوجبات التي تفضلها في اليوم؟"
+                : "How many meals per day do you prefer?",
+            options: translations[lang].meal_options,
+            icon: "🍽️",
+          });
+
+          quizzes.push({
+            id: "digestive_issues",
+            type: "text",
+            question:
+              lang === "ar"
+                ? "هل تعاني من مشاكل في الهضم أو انتفاخ مع أطعمة معينة؟"
+                : "Do you have any digestive issues or bloating with specific foods or meals?",
+            placeholder: translations[lang].placeholders.digestion,
+          });
+          quizzes.push({
+            id: "breakfast_preference",
+            type: "radio",
+            question:
+              lang === "ar"
+                ? "هل تفضل وجبات الإفطار الحلوة أم المالحة؟"
+                : "Do you prefer sweet or savory breakfasts?",
+            options: translations[lang].breakfast_preference_options,
+            icon: "🍳",
+          });
+          quizzes.push({
+            id: "meal_times",
+            type: "text",
+            question:
+              lang === "ar"
+                ? "في أي وقت تتناول عادة وجبتك الأولى والأخيرة؟"
+                : "What time do you usually eat your first and last meal?",
+            placeholder: translations[lang].placeholders.meal_timing,
+          });
+          quizzes.push({
+            id: "final_notes",
+            type: "text",
+            question:
+              lang === "ar"
+                ? "أي ملاحظات أو طلبات أو مخاوف أخرى؟"
+                : "Any other notes, requests, or concerns?",
+            placeholder: translations[lang].placeholders.notes,
+          });
+
+          const total = quizzes.length;
+          let current = 0;
+          const container = document.getElementById("steps-container");
+          quizzes.forEach((q, i) => {
+            const div = document.createElement("div");
+            div.id = `step-${i}`;
+            div.className = "form-step";
+            let input = "";
+            if (q.type === "radio" || q.type === "checkbox") {
+              input =
+                `<div class="grid  grid-colss-3 gap-4"> ` +
+                q.options
+                  .map(
+                    (
+                      o
+                    ) => `<label class="interactive-label rounded-lg p-4 text-center cursor-pointer">
+          <input type="${q.type}" name="${q.id}" value="${o.value}" class="hidden">
+          <span class="font-bold">${o.label}</span>
+        </label>`
+                  )
+                  .join("") +
+                `</div>`;
+            } else {
+              input = `<input name="${q.id}" type="${q.type}" placeholder="${
+                q.placeholder || ""
+              }" class="w-full p-4 text-black rounded-lg">`;
+            }
+            div.innerHTML = `<h2 class="text-3xl font-bold text-center mb-8">${
+              q.icon || ""
+            } ${q.question}</h2>${input}`;
+            container.appendChild(div);
+            const stepButton = document.createElement("button");
+            stepButton.type = "button";
+            stepButton.textContent = i + 1;
+            stepButton.className =
+              "step-nav-btn w-10 h-10 rounded-full font-bold border-2 transition-all duration-300 " +
+              (i === current
+                ? "bg-emerald-500 border-emerald-500 text-white"
+                : "bg-gray-700 border-gray-500 text-gray-300 hover:bg-gray-600");
+            stepButton.addEventListener("click", () => {
+              current = i;
+              update();
+            });
+            document.getElementById("step-nav").appendChild(stepButton);
+            removeSelectedOptionsFromDislike();
+          });
+
+          function update() {
+            document
+              .querySelectorAll(".form-step")
+              .forEach((s, i) => s.classList.toggle("active", i === current));
+            const prog = ((current + 1) / total) * 100;
+            document.getElementById("progress-bar").style.width = prog + "%";
+            document.getElementById("progress-text").textContent = `${
+              current + 1
+            } / ${total}`;
+            document.getElementById("btn-prev").style.display = current
+              ? "inline-block"
+              : "none";
+            document.getElementById("btn-next").style.display =
+              current < total - 1 ? "inline-block" : "none";
+            document.getElementById("btn-submit").style.display =
+              current === total - 1 ? "inline-block" : "none";
+            document.getElementById("btn-prev").textContent =
+              lang === "ar" ? "السابق" : "Previous";
+            document.getElementById("btn-next").textContent =
+              lang === "ar" ? "التالي" : "Next";
+            document.getElementById("btn-submit").textContent =
+              lang === "ar" ? "أرسل" : "Submit";
+            document.querySelectorAll(".step-nav-btn").forEach((btn, i) => {
+              btn.classList.remove(
+                "bg-emerald-500",
+                "border-emerald-500",
+                "text-white",
+                "bg-blue-500",
+                "border-blue-500",
+                "bg-gray-700",
+                "border-gray-500",
+                "text-gray-300"
+              );
+
+              if (i < current) {
+                btn.classList.add(
+                  "bg-emerald-500",
+                  "border-emerald-500",
+                  "text-white"
+                );
+              } else if (i === current) {
+                btn.classList.add(
+                  "bg-blue-500",
+                  "border-blue-500",
+                  "text-white"
+                );
+              } else {
+                btn.classList.add(
+                  "bg-gray-700",
+                  "border-gray-500",
+                  "text-gray-300"
+                );
+              }
+            });
+          }
+
+          update();
+          document.getElementById("btn-next").onclick = () => {
+            const group = document.getElementsByName(quizzes[current].id);
+            if ([...group].some((i) => i.checked || i.value)) {
+              current++;
+              update();
+              removeSelectedOptionsFromDislike();
+            }
+          };
+          document.getElementById("btn-prev").onclick = () => {
+            if (current > 0) {
+              current--;
+              update();
+            }
+          };
+          document.getElementById("quiz-form").onsubmit = (e) => {
+            e.preventDefault();
+            const form = document.getElementById("quiz-form");
+            form.style.display = "none";
+            document.getElementById("progress-container").style.display = "none";
+            document.getElementById("thank-you").style.display = "block";
+          };
+        }
+
+        function filterFoodsByCategory(category, allFoods) {
+          return allFoods.filter((x) => x.category_name === category);
+        }
+
+        function buildFoodPreferenceQuestions(meta, categoryKey, emoji, lang) {
+          const categoryLabelsAr = {
+            protien: "مصادر البروتين",
+            carbs: "مصادر الكربوهيدرات",
+            fats: "مصادر الدهون",
+          };
+
+          const categoryLabelsEn = {
+            protien: "protein sources",
+            carbs: "carbohydrate sources",
+            fats: "fat sources",
+          };
+
+          const foods = filterFoodsByCategory(
+            categoryKey,
+            meta.fit_food_suggestions
+          );
+
+          return [
+            {
+              id: `${categoryKey}_like`,
+              type: "checkbox",
+              question:
+                lang === "ar"
+                  ? ` اختر ${
+                      categoryLabelsAr[categoryKey] || "الأطعمة"
+                    } التي تفضلها ${emoji}`
+                  : `Choose your favorite ${
+                      categoryLabelsEn[categoryKey] || "foods"
+                    } ${emoji}`,
+              options: foods.map((f) => ({
+                value: f.food_id,
+                label: f.food_name[lang],
+              })),
+            },
+            {
+              id: `${categoryKey}_dislike`,
+              type: "checkbox",
+              question:
+                lang === "ar"
+                  ? ` اختر ${
+                      categoryLabelsAr[categoryKey] || "الأطعمة"
+                    } التي لا تحبها ❌`
+                  : `Choose ${
+                      categoryLabelsEn[categoryKey] || "foods"
+                    } you dislike ❌`,
+              options: foods.map((f) => ({
+                value: f.food_id,
+                label: f.food_name[lang],
+              })),
+            },
+          ];
+        }
+
+        function setLanguage(lang) {
+          currentLang = lang;
+          localStorage.setItem("lang", lang);
+          document.documentElement.lang = lang;
+          document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+          mainContent.innerHTML = generatePageHTML(lang);
+          buildPage(apiData, currentLang);
+          document.title = translations[lang].page_title;
+          document.querySelectorAll("[data-translate]").forEach((el) => {
+            const key = el.getAttribute("data-translate");
+            if (translations[lang][key]) {
+              el.innerHTML = translations[lang][key];
+            }
+          });
+        }
+
+        function initializeLanguage(lang) {
+          setLanguage(lang);
+        }
+        langSwitcher.addEventListener("click", () => {
+          const newLang = currentLang === "ar" ? "en" : "ar";
+          initializeLanguage(newLang);
+        });
+        initializeLanguage(currentLang);
+        document.addEventListener("keydown", function (e) {
+          if (
+            e.key === "Enter" &&
+            e.target.tagName === "INPUT" &&
+            !e.target.closest("form").querySelector("#btn-submit")?.offsetParent
+          ) {
+            e.preventDefault();
+            return false;
+          }
+        });
+
+        function removeSelectedOptionsFromDislike() {
+          ["protien", "carbs", "fats"].forEach((cat) => {
+            const likeValues = [
+              ...document.querySelectorAll(`input[name="${cat}_like"]:checked`),
+            ].map((i) => i.value);
+            const dislikeInputs = [
+              ...document.querySelectorAll(`input[name="${cat}_dislike"]`),
+            ];
+            dislikeInputs.forEach((input) => {
+              if (likeValues.includes(input.value)) {
+                input.closest("label").style.display = "none";
+                input.checked = false;
+              } else {
+                input.closest("label").style.display = "";
+              }
+            });
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

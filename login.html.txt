@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FitLife</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet"/>
+<style>
+  body { font-family: "Cairo", sans-serif; scroll-behavior: smooth; }
+    input, textarea {
+    text-align: start; /* النص يتبع بداية السطر حسب dir */
+    direction: inherit; /* يرث اتجاه الصفحة */
+  }
+</style>
+</head>
+<body class="bg-gray-900 text-white">
+<header class="absolute top-0 left-0 w-full z-10 p-6 flex justify-between items-center">
+<h2 class="text-3xl font-bold text-emerald-400">FitLife</h2>
+<nav class="flex items-center space-x-6 space-x-reverse">
+  <button id="lang-switcher" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-full font-bold transition">EN</button>
+</nav>
+</header>
+
+<script>
+const translations = {
+  ar: {
+    page_title: "فيت لايف - خطتك للياقة البدنية",
+    quiz_phone: "رقم الهاتف",
+    quiz_password: "كلمة المرور",
+    placeholder_phone: "مثال: 01012345678",
+    placeholder_password: "أدخل كلمة المرور",
+    submit: "أرسل",
+    nav_createacc:"حساب جديد",
+    thanks_title: "🎉 شكرًا لك!",
+    thanks_msg1: "تم استلام بياناتك بنجاح.",
+    thanks_msg2: "نستعد لإرسال خطتك.",
+    error_invalid: "❌ رقم الهاتف أو كلمة المرور غير صحيحة",
+  },
+  en: {
+    page_title: "FitLife - Your Fitness Plan",
+    quiz_phone: "Phone Number",
+    quiz_password: "Password",
+    placeholder_phone: "e.g. 01012345678",
+    placeholder_password: "Enter your password",
+    submit: "Submit",
+    nav_createacc:"create account",
+    thanks_title: "🎉 Thank You!",
+    thanks_msg1: "Your information has been received.",
+    thanks_msg2: "We are preparing your plan.",
+    error_invalid: "❌ Invalid phone number or password",
+  },
+};
+
+let lang = localStorage.getItem("lang") || "ar";
+document.documentElement.lang = lang;
+document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+function buildPage() {
+  const t = translations[lang];
+  document.title = t.page_title;
+  document.getElementById("lang-switcher").textContent = lang === "ar" ? "EN" : "AR";
+
+  document.getElementById("steps-container").innerHTML = `
+    <div class="mb-6">
+      <label class="block mb-2 font-bold text-lg">📱 ${t.quiz_phone}</label>
+      <input id="phone" name="phone" type="tel" placeholder="${t.placeholder_phone}" class="w-full p-4 text-black rounded-lg">
+
+    </div>
+    <div class="mb-6">
+      <label class="block mb-2 font-bold text-lg">🔒 ${t.quiz_password}</label>
+      <input id="password" name="password" type="password" placeholder="${t.placeholder_password}" class="w-full p-4 text-black rounded-lg">
+    </div>
+  `;
+
+  document.getElementById("btn-submit").textContent = t.submit;
+  document.getElementById("create-acc-link").textContent = t.nav_createacc;
+  document.getElementById("btn-submit").style.display = "inline-block";
+}
+
+document.getElementById("lang-switcher").onclick = () => {
+  lang = lang === "ar" ? "en" : "ar";
+  localStorage.setItem("lang", lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  buildPage();
+};
+
+window.onload = buildPage;
+</script>
+
+<section id="quiz-section" class="min-h-screen flex items-center justify-center bg-gray-900">
+<div class="container px-6">
+<div class="bg-gray-800 rounded-2xl shadow-2xl p-8 md:p-12 max-w-2xl mx-auto">
+  <form id="quiz-form" novalidate>
+    <div id="error-box" class="hidden mb-4">
+      <div class="flex items-center bg-red-500 text-white text-sm font-bold px-4 py-3 rounded-lg shadow-lg" role="alert">
+        <svg class="w-5 h-5 mr-2 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+          <path d="M18.364 17.657a9 9 0 11-12.728-12.728 9 9 0 0112.728 12.728zM9 7h2v5H9V7zm0 6h2v2H9v-2z"/>
+        </svg>
+        <span id="error-message"></span>
+        <button type="button" id="close-error" class="ml-auto text-white hover:text-gray-200">&times;</button>
+      </div>
+    </div>
+
+    <div id="steps-container"></div>
+    <div class="flex justify-end mt-8">
+      <button type="button" onclick="window.location.replace('client-dashboard.html')" id="btn-submit" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-8 rounded-full" style="display: none"></button>
+    </div>
+<a
+  id="create-acc-link"
+  href="#"
+  onclick="window.location.replace('landing.html'); return false;"
+  class="text-emerald-400 font-bold hover:underline transition-colors"
+>
+  create account
+</a>
+
+  </form>
+  <div id="thank-you" class="text-center mt-12" style="display: none"></div>
+</div>
+</div>
+</section>
+<script>
+  document.getElementById("quiz-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+  
+    const phone = document.getElementById("phone").value;
+    const password = document.getElementById("password").value;
+  
+    document.getElementById("quiz-form").style.display = "none";
+  
+    document.getElementById("thank-you").style.display = "block";
+  
+    document.getElementById("thank-you").innerHTML = `
+      <h2 class="text-4xl font-bold text-emerald-400 mb-4">
+        ${translations[lang].thanks_title}
+      </h2>
+  
+      <p class="text-lg text-gray-300 mb-2">
+        ${translations[lang].thanks_msg1}
+      </p>
+  
+      <p class="text-lg text-gray-300">
+        ${translations[lang].thanks_msg2}
+      </p>
+    `;
+  });
+  </script>
+</body>
+</html>

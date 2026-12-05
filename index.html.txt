@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FitLife - Graduation Project</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+<main class="max-w-3xl mx-auto px-6 py-16">
+  <h1 class="text-4xl font-bold text-emerald-400 mb-3">FitLife</h1>
+  <p class="text-gray-300 mb-2">Graduation project by Mohamed Gamal Hussain. A front-end fitness coaching web app (Arabic and English, RTL support), built with HTML, Tailwind CSS and JavaScript.</p>
+  <p class="text-gray-400 mb-10 text-sm">Front-end only: no backend and no database. Login and forms are demo screens and use sample data.</p>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <a href="landing.html" class="block bg-gray-800 hover:bg-gray-700 rounded-xl p-5"><h2 class="font-bold text-emerald-400">Landing page</h2><p class="text-sm text-gray-300">Intro, features and the sign-up questionnaire.</p></a>
+    <a href="login.html" class="block bg-gray-800 hover:bg-gray-700 rounded-xl p-5"><h2 class="font-bold text-emerald-400">Login</h2><p class="text-sm text-gray-300">Demo login screen.</p></a>
+    <a href="client-dashboard.html" class="block bg-gray-800 hover:bg-gray-700 rounded-xl p-5"><h2 class="font-bold text-emerald-400">Client dashboard</h2><p class="text-sm text-gray-300">Client overview and profile form.</p></a>
+    <a href="client-plan.html" class="block bg-gray-800 hover:bg-gray-700 rounded-xl p-5"><h2 class="font-bold text-emerald-400">Client plan</h2><p class="text-sm text-gray-300">Meal, workout and cardio plan.</p></a>
+    <a href="coach-dashboard.html" class="block bg-gray-800 hover:bg-gray-700 rounded-xl p-5 sm:col-span-2"><h2 class="font-bold text-emerald-400">Coach dashboard</h2><p class="text-sm text-gray-300">Coach view for building client plans.</p></a>
+  </div>
+  <p class="text-gray-500 text-xs mt-10">Tip: the site loads Tailwind, Font Awesome and Google Fonts from CDNs, so it needs an internet connection.</p>
+</main>
+</body>
+</html>

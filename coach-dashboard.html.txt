@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitLife - Coach Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Cairo", sans-serif; background: #0d1117; color: #e6edf3; }
+
+    .form-input, .form-select {
+      background: #1c2128; border: 1px solid #30363d; border-radius: 8px;
+      color: #e6edf3; padding: 8px 12px; font-family: inherit; font-size: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-input:focus, .form-select:focus {
+      outline: none; border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.15);
+    }
+    .form-input::placeholder { color: #6e7681; }
+
+    /* Navbar */
+    .navbar { background: #161b22; border-bottom: 1px solid #21262d; }
+
+    /* Sidebar */
+    .sidebar { background: #161b22; border-left: 1px solid #21262d; width: 280px; min-height: calc(100vh - 60px); }
+
+    /* Cards */
+    .card { background: #161b22; border: 1px solid #21262d; border-radius: 16px; }
+    .card-dark { background: #1c2128; border: 1px solid #30363d; border-radius: 12px; }
+
+    /* Meal card */
+    .meal-card { background: #161b22; border: 1px solid #21262d; border-radius: 16px; padding: 16px; }
+    .cardio-card { background: #161b22; border: 1px solid #21262d; border-radius: 16px; padding: 16px; }
+    .workout-card { background: #161b22; border: 1px solid #21262d; border-radius: 16px; padding: 16px; }
+
+    /* Buttons */
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: white; font-weight: 700; border: none; border-radius: 8px; padding: 10px 20px; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+    .btn-green:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-gray { background: #21262d; color: #e6edf3; border: 1px solid #30363d; border-radius: 8px; padding: 8px 16px; cursor: pointer; font-family: inherit; font-size: 14px; transition: all 0.2s; }
+    .btn-gray:hover { background: #30363d; }
+    .btn-red { background: #dc2626; color: white; border: none; border-radius: 6px; padding: 5px 10px; cursor: pointer; font-family: inherit; font-size: 12px; }
+    .btn-blue { background: #2563eb; color: white; border: none; border-radius: 6px; padding: 5px 10px; cursor: pointer; font-family: inherit; font-size: 12px; }
+    .btn-icon { background: transparent; border: none; cursor: pointer; color: #6e7681; transition: color 0.2s; padding: 4px 8px; font-size: 16px; }
+    .btn-icon:hover { color: #10b981; }
+    .btn-icon.danger:hover { color: #ef4444; }
+
+    /* Table */
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th { background: #1c2128; padding: 10px 12px; text-align: center; font-size: 12px; color: #8b949e; border-bottom: 1px solid #30363d; text-transform: uppercase; font-weight: 600; }
+    .data-table td { padding: 10px 12px; text-align: center; border-bottom: 1px solid #21262d; font-size: 14px; }
+    .data-table tbody tr:hover { background: #1c2128; }
+
+    /* Macro pill */
+    .macro-pill { display: inline-flex; flex-direction: column; align-items: center; background: #1c2128; border-radius: 10px; padding: 8px 12px; min-width: 70px; }
+    .macro-pill span:first-child { font-size: 12px; color: #8b949e; }
+    .macro-pill span:last-child { font-size: 18px; font-weight: 700; }
+
+    /* Summary bar */
+    .summary-bar { background: #161b22; border: 1px solid #21262d; border-radius: 12px; padding: 14px 20px; position: sticky; top: 60px; z-index: 10; }
+
+    /* Macro progress */
+    .macro-bar { height: 6px; border-radius: 3px; background: #21262d; overflow: hidden; }
+    .macro-fill { height: 100%; border-radius: 3px; transition: width 0.4s; }
+
+    /* Client pill */
+    .client-pill { background: #1c2128; border: 1px solid #30363d; border-radius: 10px; padding: 10px 14px; cursor: pointer; transition: all 0.2s; }
+    .client-pill:hover, .client-pill.active { border-color: #10b981; background: rgba(16,185,129,0.08); }
+    .client-pill .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block; }
+
+    /* Search dropdown */
+    .search-dropdown { position: relative; }
+    .search-dropdown-list { position: absolute; top: 100%; left: 0; right: 0; background: #1c2128; border: 1px solid #30363d; border-top: none; border-radius: 0 0 8px 8px; max-height: 180px; overflow-y: auto; z-index: 100; display: none; }
+    .search-dropdown-list.show { display: block; }
+    .dropdown-item { padding: 8px 12px; cursor: pointer; font-size: 13px; border-bottom: 1px solid #30363d; }
+    .dropdown-item:hover { background: #30363d; color: #10b981; }
+    .dropdown-item:last-child { border-bottom: none; }
+
+    /* Details section */
+    .details-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+
+    /* Plan popup */
+    #plan-popup { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: center; justify-content: center; }
+    #plan-popup.show { display: flex; }
+
+    /* Suspended modal */
+    #suspended-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: center; justify-content: center; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #0d1117; }
+    ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 5px; }
+    ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+
+    /* Section heading */
+    .section-heading { font-size: 20px; font-weight: 700; color: #10b981; display: flex; align-items: center; gap: 8px; }
+
+    /* Food row */
+    .food-row { border-bottom: 1px solid #21262d; }
+    .food-row:last-child { border-bottom: none; }
+
+    /* Calc summary pill */
+    .calc-stat { text-align: center; }
+    .calc-stat p:first-child { font-size: 11px; color: #8b949e; }
+    .calc-stat p:last-child { font-size: 22px; font-weight: 800; color: #10b981; }
+
+    /* Expand/collapse */
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+
+    /* Welcome view */
+    #welcome-view { text-align: center; padding: 80px 20px; }
+    #welcome-view i { font-size: 64px; color: #30363d; margin-bottom: 20px; }
+
+    /* Tags */
+    .tag { display: inline-block; background: #1c2128; border: 1px solid #30363d; border-radius: 20px; padding: 3px 10px; font-size: 12px; margin: 2px; color: #8b949e; }
+
+    /* Lang btn */
+    .lang-btn { background: #21262d; border: 1px solid #30363d; color: #e6edf3; border-radius: 20px; padding: 6px 14px; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 13px; }
+    .lang-btn:hover { background: #10b981; border-color: #10b981; }
+
+    .text-emerald { color: #10b981; }
+    .text-yellow { color: #f59e0b; }
+    .text-red-c { color: #ef4444; }
+  </style>
+</head>
+<body>
+
+<!-- ====== NAVBAR ====== -->
+<nav class="navbar px-4 py-3 flex justify-between items-center sticky top-0 z-30" style="height:60px;">
+  <div class="flex items-center gap-3">
+    <div class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
+      <i class="fas fa-bolt text-white text-xs"></i>
+    </div>
+    <span class="text-xl font-black text-emerald-400">FitLife</span>
+    <span class="text-gray-600 mx-2">|</span>
+    <span class="text-sm text-gray-400 hidden md:inline" id="nav-title">لوحة تحكم الكوتش</span>
+  </div>
+
+  <div class="hidden md:flex items-center gap-3">
+    <select id="active-clients-selector" class="form-select" style="min-width:200px;">
+      <option value="">-- اختر عميلاً --</option>
+    </select>
+    <button id="open-suspended-btn" class="btn-gray">
+      <i class="fas fa-user-slash ml-1 text-red-400"></i> <span id="nav-suspended">العملاء المعطّلين</span>
+    </button>
+    <button id="profile-btn" class="btn-gray px-3 py-2" title="Profile">
+      <i class="fas fa-user text-emerald-400"></i>
+    </button>
+    <button class="lang-btn" id="lang-switcher">EN</button>
+  </div>
+
+  <!-- Mobile -->
+  <div class="md:hidden flex items-center gap-2">
+    <button class="lang-btn" id="lang-switcher-mob">EN</button>
+    <button id="mobile-menu-btn" class="text-emerald-400 text-xl"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+
+<!-- Mobile menu -->
+<div id="mobile-menu" class="hidden bg-gray-800 border-b border-gray-700 p-4 space-y-3">
+  <select id="mobile-clients-selector" class="form-select w-full">
+    <option value="">-- اختر عميلاً --</option>
+  </select>
+  <button id="mob-suspended-btn" class="btn-gray w-full">العملاء المعطّلين</button>
+</div>
+
+<!-- ====== MAIN ====== -->
+<main class="p-4 md:p-6 space-y-6">
+
+  <!-- Error banner -->
+  <div id="plan-error" class="hidden p-3 rounded-lg text-white"></div>
+
+  <!-- Welcome view -->
+  <div id="welcome-view">
+    <i class="fas fa-users"></i>
+    <h2 class="text-2xl font-bold text-gray-400 mb-2" id="welcome-title">اختر عميلاً للبدء</h2>
+    <p class="text-gray-500" id="welcome-sub">اختر عميلاً من القائمة أعلاه لعرض وتحرير خطته</p>
+  </div>
+
+  <!-- Planner view -->
+  <div id="planner-view" class="hidden space-y-6">
+
+    <!-- Plans table -->
+    <div class="card p-5">
+      <h3 class="section-heading mb-4"><i class="fas fa-list-alt"></i> <span id="lbl-plans">خطط العميل</span></h3>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th id="th-start">تاريخ البداية</th>
+              <th id="th-end">تاريخ النهاية</th>
+              <th id="th-show">عرض</th>
+              <th id="th-select">تفعيل</th>
+              <th id="th-delete">حذف</th>
+            </tr>
+          </thead>
+          <tbody id="plans-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Calculator Section -->
+    <div class="card p-5" id="calculator-section">
+      <div class="flex flex-wrap justify-between items-center mb-4 pb-3 border-b border-gray-700">
+        <h2 class="section-heading"><i class="fas fa-calculator"></i> <span id="lbl-calc">البيانات الحيوية والحاسبة</span></h2>
+        <div class="flex gap-3 flex-wrap mt-2 md:mt-0">
+          <div>
+            <label class="text-sm text-gray-400" id="lbl-start-date">تاريخ البداية:</label>
+            <input type="date" id="plan-start-date" class="form-input mr-2" />
+          </div>
+          <div>
+            <label class="text-sm text-gray-400" id="lbl-end-date">تاريخ النهاية:</label>
+            <input type="date" id="plan-end-date" class="form-input mr-2" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Inputs grid -->
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 items-end">
+        <div>
+          <label class="text-xs text-gray-400 block mb-1" id="lbl-weight">الوزن (كجم)</label>
+          <input type="number" id="client-weight" class="form-input w-full" step="0.1" placeholder="80" />
+        </div>
+        <div>
+          <label class="text-xs text-gray-400 block mb-1" id="lbl-height">الطول (سم)</label>
+          <input type="number" id="client-height" class="form-input w-full" placeholder="175" />
+        </div>
+        <div>
+          <label class="text-xs text-gray-400 block mb-1" id="lbl-age">العمر</label>
+          <input type="number" id="client-age" class="form-input w-full" placeholder="25" />
+        </div>
+        <div>
+          <label class="text-xs text-gray-400 block mb-1" id="lbl-gender">الجنس</label>
+          <select id="client-gender" class="form-select w-full">
+            <option value="male">ذكر</option>
+            <option value="female">أنثى</option>
+          </select>
+        </div>
+        <div class="col-span-2">
+          <label class="text-xs text-gray-400 block mb-1" id="lbl-activity">مستوى النشاط</label>
+          <select id="client-activity" class="form-select w-full">
+            <option value="1.2">مستقر (لا تمرين)</option>
+            <option value="1.375">نشاط خفيف (1-3 أيام)</option>
+            <option value="1.55">نشاط متوسط (3-5 أيام)</option>
+            <option value="1.725">نشاط عالي (6-7 أيام)</option>
+            <option value="1.9">نشاط مكثف جداً</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-gray-400 block mb-1" id="lbl-surplus">فائض/عجز</label>
+          <input type="number" id="calorie-mod" class="form-input w-full" step="50" value="-500" />
+        </div>
+        <div>
+          <label class="text-xs text-gray-400 block mb-1" id="lbl-protein-f">معامل البروتين</label>
+          <input type="number" id="protein-factor" class="form-input w-full" step="0.1" value="2.0" />
+        </div>
+        <div>
+          <label class="text-xs text-gray-400 block mb-1" id="lbl-fat-f">معامل الدهون</label>
+          <input type="number" id="fat-factor" class="form-input w-full" step="0.1" value="0.8" />
+        </div>
+
+        <!-- Results -->
+        <div class="calc-stat">
+          <p>BMR</p>
+          <p id="calc-bmr">—</p>
+        </div>
+        <div class="calc-stat">
+          <p>TDEE</p>
+          <p id="calc-tdee">—</p>
+        </div>
+        <div class="calc-stat" style="background:#0d2818; border-radius:10px; padding:8px;">
+          <p id="lbl-target-cal">السعرات المستهدفة</p>
+          <p id="calc-target-calories" style="color:#10b981;">—</p>
+        </div>
+      </div>
+
+      <!-- Extra info expandable -->
+      <details class="mt-5">
+        <summary class="text-emerald-400 font-semibold flex items-center gap-2 cursor-pointer select-none py-2">
+          <i class="fas fa-chevron-down transition-transform" id="extra-arrow"></i>
+          <span id="lbl-details-toggle">بيانات إضافية للعميل</span>
+        </summary>
+        <div class="details-grid mt-4" id="client-extra-details">
+          <div class="card-dark p-3">
+            <h4 class="text-xs text-emerald-400 font-semibold mb-2" id="lbl-allergies">الحساسية</h4>
+            <div id="allergies-list" class="space-y-1"></div>
+          </div>
+          <div class="card-dark p-3">
+            <h4 class="text-xs text-emerald-400 font-semibold mb-2" id="lbl-diseases">الأمراض المزمنة</h4>
+            <div id="diseases-list" class="space-y-1"></div>
+          </div>
+          <div class="card-dark p-3">
+            <h4 class="text-xs text-emerald-400 font-semibold mb-2" id="lbl-supplements">المكملات</h4>
+            <div id="supplements-list" class="space-y-1"></div>
+          </div>
+          <div class="card-dark p-3">
+            <h4 class="text-xs text-emerald-400 font-semibold mb-2" id="lbl-liked">الأطعمة المفضلة</h4>
+            <div id="liked-list" class="space-y-1"></div>
+          </div>
+          <div class="card-dark p-3">
+            <h4 class="text-xs text-emerald-400 font-semibold mb-2" id="lbl-disliked">الأطعمة غير المفضلة</h4>
+            <div id="disliked-list" class="space-y-1"></div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- Summary Bar (sticky) -->
+    <div class="summary-bar">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div>
+          <p class="text-xs text-gray-400 mb-1" id="lbl-target">المستهدف</p>
+          <div id="summary-target-macros" class="flex flex-wrap gap-1"></div>
+        </div>
+        <div>
+          <p class="text-xs text-gray-400 mb-1" id="lbl-plan">الخطة الحالية</p>
+          <div id="summary-plan-macros" class="flex flex-wrap gap-1"></div>
+        </div>
+        <div>
+          <p class="text-xs text-gray-400 mb-1" id="lbl-remaining">المتبقي</p>
+          <div id="summary-remaining-macros" class="flex flex-wrap gap-1"></div>
+        </div>
+        <div class="flex items-center">
+          <button id="save-plan-btn" class="btn-green w-full">
+            <i class="fas fa-save ml-2"></i> <span id="lbl-save">حفظ الخطة</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meal Plan Builder -->
+    <div>
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="section-heading"><i class="fas fa-utensils"></i> <span id="lbl-meal-builder">بناء خطة الأكل</span></h2>
+      </div>
+      <div id="meals-container" class="space-y-4"></div>
+      <button id="add-meal-btn" class="mt-4 w-full btn-gray py-3 border-dashed border-2 border-gray-600 hover:border-emerald-500">
+        <i class="fas fa-plus ml-2 text-emerald-400"></i> <span id="lbl-add-meal">إضافة وجبة</span>
+      </button>
+    </div>
+
+    <!-- Cardio Builder -->
+    <div>
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="section-heading"><i class="fas fa-running"></i> <span id="lbl-cardio-builder">بناء خطة الكارديو</span></h2>
+      </div>
+      <div id="cardio-container" class="space-y-4"></div>
+      <button id="add-cardio-btn" class="mt-4 w-full btn-gray py-3 border-dashed border-2 border-gray-600 hover:border-emerald-500">
+        <i class="fas fa-plus ml-2 text-emerald-400"></i> <span id="lbl-add-cardio">إضافة جلسة كارديو</span>
+      </button>
+    </div>
+
+    <!-- Workout Builder -->
+    <div>
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="section-heading"><i class="fas fa-dumbbell"></i> <span id="lbl-workout-builder">بناء خطة التمارين</span></h2>
+      </div>
+      <div id="workout-container" class="space-y-4"></div>
+      <button id="add-workout-btn" class="mt-4 w-full btn-gray py-3 border-dashed border-2 border-gray-600 hover:border-emerald-500">
+        <i class="fas fa-plus ml-2 text-emerald-400"></i> <span id="lbl-add-workout">إضافة جلسة تمرين</span>
+      </button>
+    </div>
+
+  </div><!-- /planner-view -->
+</main>
+
+<!-- ====== PLAN POPUP ====== -->
+<div id="plan-popup">
+  <div class="card w-full max-w-2xl mx-4 p-6 relative" style="max-height:90vh; overflow-y:auto;">
+    <button id="close-plan-popup" class="absolute top-4 left-4 text-gray-400 hover:text-white text-xl">&times;</button>
+    <h2 class="text-xl font-bold mb-4 text-emerald-400"><i class="fas fa-file-medical ml-2"></i> تفاصيل الخطة</h2>
+    <div id="plan-popup-content" class="space-y-3 text-sm"></div>
+  </div>
+</div>
+
+<!-- ====== SUSPENDED MODAL ====== -->
+<div id="suspended-modal" class="fixed inset-0 bg-black bg-opacity-70 z-50 hidden flex items-center justify-center">
+  <div class="card w-full max-w-2xl mx-4 p-6 relative" style="max-height:90vh; overflow-y:auto;">
+    <button id="close-suspended-modal" class="absolute top-4 left-4 text-gray-400 hover:text-white text-xl">&times;</button>
+    <h2 class="text-xl font-bold mb-4 text-red-400"><i class="fas fa-user-slash ml-2"></i> العملاء المعطّلين</h2>
+    <div id="suspended-list" class="space-y-3"></div>
+  </div>
+</div>
+
+<!-- ====== TEMPLATES ====== -->
+<template id="meal-card-template">
+  <div class="meal-card">
+    <div class="flex justify-between items-center mb-3 flex-wrap gap-2">
+      <select class="meal-name-input form-select w-36">
+        <option value="breakfast">الفطور</option>
+        <option value="lunch">الغداء</option>
+        <option value="dinner">العشاء</option>
+        <option value="snack1">وجبة خفيفة 1</option>
+        <option value="snack2">وجبة خفيفة 2</option>
+        <option value="pre">Pre-Workout</option>
+        <option value="post">Post-Workout</option>
+      </select>
+      <input type="time" class="meal-time-input form-input w-32" value="08:00" />
+      <div class="flex gap-2">
+        <button class="add-food-btn btn-gray text-xs px-3 py-2 text-emerald-400">
+          <i class="fas fa-plus ml-1"></i> أضف طعام
+        </button>
+        <button class="remove-meal-btn btn-icon danger text-lg">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="data-table text-xs">
+        <thead>
+          <tr>
+            <th style="text-align:right; min-width:160px;">الطعام</th>
+            <th style="width:80px;">الكمية</th>
+            <th style="width:100px;">الوحدة</th>
+            <th style="width:70px;">سعرات</th>
+            <th style="width:70px;">بروتين</th>
+            <th style="width:70px;">كارب</th>
+            <th style="width:70px;">دهون</th>
+            <th style="width:40px;"></th>
+          </tr>
+        </thead>
+        <tbody class="food-items-container"></tbody>
+      </table>
+    </div>
+    <div class="text-left text-sm font-bold mt-2 pt-2 border-t border-gray-700 text-emerald-400">
+      إجمالي الوجبة: <span class="meal-total-calories">0</span> kcal
+    </div>
+  </div>
+</template>
+
+<template id="food-row-template">
+  <tr class="food-row">
+    <td class="p-2">
+      <div class="search-dropdown">
+        <input type="text" class="food-search-input form-input w-full text-xs" placeholder="ابحث عن الطعام..." />
+        <div class="search-dropdown-list food-dropdown-list"></div>
+        <input type="hidden" class="food-selector" />
+      </div>
+    </td>
+    <td class="p-2"><input type="number" class="quantity-input form-input w-full" value="100" min="0" /></td>
+    <td class="p-2">
+      <select class="unit-selector form-select w-full text-xs">
+        <option value="gram" data-factor="1">جرام</option>
+        <option value="cup" data-factor="240">كوب (240ml)</option>
+        <option value="tbsp" data-factor="15">ملعقة كبيرة</option>
+        <option value="tsp" data-factor="5">ملعقة صغيرة</option>
+        <option value="piece" data-factor="50">قطعة (~50g)</option>
+      </select>
+    </td>
+    <td class="p-2 text-center text-xs"><span class="calories-text font-bold text-yellow-400">0</span></td>
+    <td class="p-2 text-center text-xs"><span class="protein-text font-bold text-blue-400">0</span></td>
+    <td class="p-2 text-center text-xs"><span class="carbs-text font-bold text-green-400">0</span></td>
+    <td class="p-2 text-center text-xs"><span class="fats-text font-bold text-red-400">0</span></td>
+    <td class="p-2 text-center">
+      <button class="remove-food-btn btn-icon danger"><i class="fas fa-times-circle"></i></button>
+    </td>
+  </tr>
+</template>
+
+<template id="cardio-card-template">
+  <div class="cardio-card">
+    <div class="flex justify-between items-center mb-3 flex-wrap gap-2">
+      <select class="cardio-day-id form-select">
+        <option value="cardio1">كارديو 1</option>
+        <option value="cardio2">كارديو 2</option>
+        <option value="cardio3">كارديو 3</option>
+      </select>
+      <select class="week-day-id form-select">
+        <option value="sat">السبت</option>
+        <option value="sun">الأحد</option>
+        <option value="mon">الاثنين</option>
+        <option value="tue">الثلاثاء</option>
+        <option value="wed">الأربعاء</option>
+        <option value="thu">الخميس</option>
+        <option value="fri">الجمعة</option>
+      </select>
+      <div class="flex gap-2">
+        <button class="add-cardio-item-btn btn-gray text-xs px-3 py-2 text-emerald-400">
+          <i class="fas fa-plus ml-1"></i> أضف
+        </button>
+        <button class="remove-cardio-plan-btn btn-icon danger text-lg">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+    </div>
+    <table class="data-table text-xs">
+      <thead>
+        <tr>
+          <th style="text-align:right;">الكارديو</th>
+          <th style="width:80px;">دقائق</th>
+          <th style="width:80px;">ثواني</th>
+          <th style="width:80px;">تكرار</th>
+          <th style="width:40px;"></th>
+        </tr>
+      </thead>
+      <tbody class="cardio-items-container"></tbody>
+    </table>
+  </div>
+</template>
+
+<template id="cardio-row-template">
+  <tr class="cardio-row food-row">
+    <td class="p-2">
+      <select class="cardio-selector form-select w-full text-xs">
+        <option value="run">الجري</option>
+        <option value="walk">المشي</option>
+        <option value="bike">الدراجة</option>
+        <option value="swim">السباحة</option>
+        <option value="hiit">HIIT</option>
+        <option value="jump">حبل القفز</option>
+        <option value="elliptical">الإيليبتيكال</option>
+      </select>
+    </td>
+    <td class="p-2"><input type="number" class="cardio-min form-input w-full" value="30" min="0" /></td>
+    <td class="p-2"><input type="number" class="cardio-sec form-input w-full" value="0" min="0" max="59" /></td>
+    <td class="p-2"><input type="number" class="cardio-count form-input w-full" value="1" min="1" /></td>
+    <td class="p-2 text-center"><button class="remove-cardio-btn btn-icon danger"><i class="fas fa-times-circle"></i></button></td>
+  </tr>
+  <tr>
+    <td colspan="5" class="px-2 pb-2">
+      <input type="text" class="cardio-notes-input form-input w-full text-xs" placeholder="ملاحظات لهذه الجلسة..." />
+    </td>
+  </tr>
+</template>
+
+<template id="workout-card-template">
+  <div class="workout-card">
+    <div class="flex justify-between items-center mb-3 flex-wrap gap-2">
+      <select class="workout-day-id form-select">
+        <option value="upper">أعلى الجسم</option>
+        <option value="lower">أسفل الجسم</option>
+        <option value="push">دفع (Push)</option>
+        <option value="pull">سحب (Pull)</option>
+        <option value="legs">الأرجل</option>
+        <option value="full">الجسم كاملاً</option>
+        <option value="core">الكور</option>
+      </select>
+      <select class="week-day-id-w form-select">
+        <option value="sat">السبت</option>
+        <option value="sun">الأحد</option>
+        <option value="mon">الاثنين</option>
+        <option value="tue">الثلاثاء</option>
+        <option value="wed">الأربعاء</option>
+        <option value="thu">الخميس</option>
+        <option value="fri">الجمعة</option>
+      </select>
+      <div class="flex gap-2">
+        <button class="add-workout-item-btn btn-gray text-xs px-3 py-2 text-emerald-400">
+          <i class="fas fa-plus ml-1"></i> أضف تمرين
+        </button>
+        <button class="remove-workout-plan-btn btn-icon danger text-lg">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+    </div>
+    <table class="data-table text-xs">
+      <thead>
+        <tr>
+          <th style="text-align:right;">التمرين</th>
+          <th style="width:70px;">Sets</th>
+          <th style="width:70px;">Reps</th>
+          <th style="width:80px;">راحة(ث)</th>
+          <th style="width:40px;"></th>
+        </tr>
+      </thead>
+      <tbody class="workout-items-container"></tbody>
+    </table>
+  </div>
+</template>
+
+<template id="workout-row-template">
+  <tr class="workout-row food-row">
+    <td class="p-2">
+      <select class="workout-selector form-select w-full text-xs">
+        <option value="bench">Bench Press</option>
+        <option value="squat">Squat</option>
+        <option value="deadlift">Deadlift</option>
+        <option value="pullup">Pull-up</option>
+        <option value="shoulder-press">Shoulder Press</option>
+        <option value="row">Barbell Row</option>
+        <option value="bicep-curl">Bicep Curl</option>
+        <option value="tricep">Tricep Pushdown</option>
+        <option value="lunge">Lunge</option>
+        <option value="plank">Plank</option>
+        <option value="crunch">Crunch</option>
+        <option value="leg-press">Leg Press</option>
+        <option value="lat-pulldown">Lat Pulldown</option>
+      </select>
+    </td>
+    <td class="p-2"><input type="number" class="workout-sets form-input w-full" value="3" min="1" /></td>
+    <td class="p-2"><input type="number" class="workout-reps form-input w-full" value="12" min="1" /></td>
+    <td class="p-2"><input type="number" class="workout-rest form-input w-full" value="60" min="0" /></td>
+    <td class="p-2 text-center"><button class="remove-workout-btn btn-icon danger"><i class="fas fa-times-circle"></i></button></td>
+  </tr>
+  <tr>
+    <td colspan="5" class="px-2 pb-2">
+      <input type="text" class="workout-notes-input form-input w-full text-xs" placeholder="ملاحظات لهذا التمرين..." />
+    </td>
+  </tr>
+</template>
+
+<script>
+// ============ MOCK DATA ============
+const MOCK_FOODS = [
+  { id:"f1", name:"دجاج مشوي", caloriesPerUnit:1.65, proteinPerUnit:0.31, carbsPerUnit:0, fatsPerUnit:0.036 },
+  { id:"f2", name:"أرز أبيض مسلوق", caloriesPerUnit:1.30, proteinPerUnit:0.027, carbsPerUnit:0.28, fatsPerUnit:0.003 },
+  { id:"f3", name:"بيض مسلوق", caloriesPerUnit:1.55, proteinPerUnit:0.125, carbsPerUnit:0.011, fatsPerUnit:0.107 },
+  { id:"f4", name:"خبز عيش بلدي", caloriesPerUnit:2.75, proteinPerUnit:0.09, carbsPerUnit:0.53, fatsPerUnit:0.017 },
+  { id:"f5", name:"زبادي قليل الدسم", caloriesPerUnit:0.59, proteinPerUnit:0.10, carbsPerUnit:0.038, fatsPerUnit:0.008 },
+  { id:"f6", name:"تونة معلبة", caloriesPerUnit:1.16, proteinPerUnit:0.258, carbsPerUnit:0, fatsPerUnit:0.027 },
+  { id:"f7", name:"حليب قليل الدسم", caloriesPerUnit:0.42, proteinPerUnit:0.034, carbsPerUnit:0.05, fatsPerUnit:0.01 },
+  { id:"f8", name:"زبدة فول سوداني", caloriesPerUnit:5.88, proteinPerUnit:0.22, carbsPerUnit:0.20, fatsPerUnit:0.50 },
+  { id:"f9", name:"موز", caloriesPerUnit:0.89, proteinPerUnit:0.011, carbsPerUnit:0.23, fatsPerUnit:0.003 },
+  { id:"f10", name:"شوفان", caloriesPerUnit:3.89, proteinPerUnit:0.17, carbsPerUnit:0.66, fatsPerUnit:0.07 },
+  { id:"f11", name:"سالمون مشوي", caloriesPerUnit:2.06, proteinPerUnit:0.20, carbsPerUnit:0, fatsPerUnit:0.13 },
+  { id:"f12", name:"بطاطا حلوة", caloriesPerUnit:0.86, proteinPerUnit:0.016, carbsPerUnit:0.20, fatsPerUnit:0.001 },
+  { id:"f13", name:"عدس مطبوخ", caloriesPerUnit:1.16, proteinPerUnit:0.09, carbsPerUnit:0.20, fatsPerUnit:0.004 },
+  { id:"f14", name:"مكسرات مشكلة", caloriesPerUnit:6.07, proteinPerUnit:0.20, carbsPerUnit:0.21, fatsPerUnit:0.54 },
+];
+
+const MOCK_CLIENTS = [
+  {
+    id:"c1", full_name:"أحمد محمد علي", phone:"01001234567",
+    weight:85, height:178, age:28, gender:"male", gender_id:"m",
+    activity_level:"نشاط متوسط", activity_level_id:"3", activity_level_multiple:1.55,
+    calorie_mod:-500, protein_factor:2.2, fat_factor:0.8, user_status:"active",
+    allergies:["لاكتوز"], chronic_diseases:[], disliked_foods:["كبدة"], liked_foods:["دجاج","أرز","موز"],
+    supplements:["Whey Protein","Creatine"],
+    plans: [
+      { id:"p1", start_date:"2025-01-01", end_date:"2025-02-01", bmr:1870, tdee:2898, calories_target:2398, protein_factor:2.2, fats_factor:0.8, deficit_or_surplus:-500 },
+      { id:"p2", start_date:"2025-02-02", end_date:"2025-03-01", bmr:1840, tdee:2852, calories_target:2352, protein_factor:2.0, fats_factor:0.9, deficit_or_surplus:-500 },
+    ]
+  },
+  {
+    id:"c2", full_name:"سارة إبراهيم", phone:"01112345678",
+    weight:65, height:162, age:24, gender:"female", gender_id:"f",
+    activity_level:"نشاط خفيف", activity_level_id:"2", activity_level_multiple:1.375,
+    calorie_mod:-300, protein_factor:1.8, fat_factor:0.7, user_status:"active",
+    allergies:["غلوتين"], chronic_diseases:["انيميا"], disliked_foods:["لحم أحمر"], liked_foods:["سمك","خضروات"],
+    supplements:["Iron","Vitamin D"],
+    plans: [
+      { id:"p3", start_date:"2025-01-15", end_date:"2025-02-15", bmr:1420, tdee:1952, calories_target:1652, protein_factor:1.8, fats_factor:0.7, deficit_or_surplus:-300 },
+    ]
+  },
+  {
+    id:"c3", full_name:"كريم عبد الله", phone:"01201234567",
+    weight:72, height:175, age:32, gender:"male", gender_id:"m",
+    activity_level:"نشاط عالي", activity_level_id:"4", activity_level_multiple:1.725,
+    calorie_mod:300, protein_factor:2.5, fat_factor:1.0, user_status:"active",
+    allergies:[], chronic_diseases:[], disliked_foods:[], liked_foods:["بروتين","لحم"],
+    supplements:["Creatine","BCAA","Pre-workout"],
+    plans: []
+  },
+  {
+    id:"c4", full_name:"منى حسن", phone:"01501234567",
+    weight:90, height:165, age:35, gender:"female", gender_id:"f",
+    activity_level:"مستقر", activity_level_id:"1", activity_level_multiple:1.2,
+    calorie_mod:-700, protein_factor:1.6, fat_factor:0.6, user_status:"suspended",
+    allergies:["مكسرات","بيض"], chronic_diseases:["ضغط دم"], disliked_foods:["سكر"], liked_foods:["خضروات"],
+    supplements:["Omega-3"],
+    plans: []
+  },
+];
+
+// ============ STATE ============
+let currentLang = "ar";
+let selectedClient = null;
+let planTotals = { cal:0, prot:0, carbs:0, fats:0 };
+let targetMacros = { cal:0, prot:0, carbs:0, fats:0 };
+
+// ============ INIT ============
+function init() {
+  populateClientSelectors();
+  bindEvents();
+  updateCalculations();
+}
+
+function populateClientSelectors() {
+  const active = MOCK_CLIENTS.filter(c => c.user_status !== "suspended");
+  const suspended = MOCK_CLIENTS.filter(c => c.user_status === "suspended");
+
+  [document.getElementById("active-clients-selector"), document.getElementById("mobile-clients-selector")].forEach(sel => {
+    sel.innerHTML = `<option value="">${currentLang==="ar" ? "-- اختر عميلاً --" : "-- Select Client --"}</option>`;
+    active.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = c.full_name;
+      sel.appendChild(opt);
+    });
+  });
+
+  // Suspended list
+  const suspendedList = document.getElementById("suspended-list");
+  if(suspended.length === 0) {
+    suspendedList.innerHTML = `<p class="text-gray-400">${currentLang==="ar"?"لا يوجد عملاء معطّلين":"No suspended clients"}</p>`;
+  } else {
+    suspendedList.innerHTML = suspended.map(c => `
+      <div class="card-dark p-3 flex justify-between items-center">
+        <div><p class="font-bold">${c.full_name}</p><p class="text-xs text-gray-400">${c.phone}</p></div>
+        <button class="btn-green text-xs" onclick="activateClient('${c.id}')">تفعيل</button>
+      </div>
+    `).join("");
+  }
+}
+
+function selectClient(clientId) {
+  if(!clientId) {
+    document.getElementById("welcome-view").classList.remove("hidden");
+    document.getElementById("planner-view").classList.add("hidden");
+    selectedClient = null;
+    return;
+  }
+  selectedClient = MOCK_CLIENTS.find(c => c.id === clientId);
+  if(!selectedClient) return;
+
+  document.getElementById("welcome-view").classList.add("hidden");
+  document.getElementById("planner-view").classList.remove("hidden");
+
+  // Populate client data
+  document.getElementById("client-weight").value = selectedClient.weight;
+  document.getElementById("client-height").value = selectedClient.height;
+  document.getElementById("client-age").value = selectedClient.age;
+  document.getElementById("client-gender").value = selectedClient.gender;
+  document.getElementById("client-activity").value = selectedClient.activity_level_multiple;
+  document.getElementById("calorie-mod").value = selectedClient.calorie_mod;
+  document.getElementById("protein-factor").value = selectedClient.protein_factor;
+  document.getElementById("fat-factor").value = selectedClient.fat_factor;
+
+  // Extra details
+  renderTags("allergies-list", selectedClient.allergies);
+  renderTags("diseases-list", selectedClient.chronic_diseases);
+  renderTags("supplements-list", selectedClient.supplements);
+  renderTags("liked-list", selectedClient.liked_foods);
+  renderTags("disliked-list", selectedClient.disliked_foods);
+
+  // Plans table
+  renderPlansTable(selectedClient.plans);
+
+  updateCalculations();
+}
+
+function renderTags(containerId, items) {
+  const el = document.getElementById(containerId);
+  if(!items || items.length === 0) {
+    el.innerHTML = `<span class="text-xs text-gray-500">${currentLang==="ar"?"لا يوجد":"None"}</span>`;
+  } else {
+    el.innerHTML = items.map(i => `<span class="tag">${i}</span>`).join("");
+  }
+}
+
+function renderPlansTable(plans) {
+  const tbody = document.getElementById("plans-tbody");
+  if(!plans || plans.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-gray-500">${currentLang==="ar"?"لا توجد خطط":"No plans"}</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = plans.map((p,i) => `
+    <tr>
+      <td>${p.start_date}</td>
+      <td>${p.end_date}</td>
+      <td><button class="btn-blue text-xs" onclick="showPlanPopup(${i})">عرض</button></td>
+      <td><button class="btn-gray text-xs" onclick="loadPlan(${i})">تحميل</button></td>
+      <td><button class="btn-red text-xs" onclick="deletePlan(${i})">حذف</button></td>
+    </tr>
+  `).join("");
+}
+
+function showPlanPopup(index) {
+  const plan = selectedClient.plans[index];
+  const content = document.getElementById("plan-popup-content");
+  content.innerHTML = `
+    <div class="grid grid-cols-2 gap-3 text-sm">
+      <div><span class="text-gray-400">BMR:</span> <strong>${Math.round(plan.bmr)}</strong></div>
+      <div><span class="text-gray-400">TDEE:</span> <strong>${Math.round(plan.tdee)}</strong></div>
+      <div><span class="text-gray-400">السعرات المستهدفة:</span> <strong class="text-emerald-400">${Math.round(plan.calories_target)}</strong></div>
+      <div><span class="text-gray-400">فائض/عجز:</span> <strong>${plan.deficit_or_surplus}</strong></div>
+      <div><span class="text-gray-400">معامل البروتين:</span> <strong>${plan.protein_factor}</strong></div>
+      <div><span class="text-gray-400">معامل الدهون:</span> <strong>${plan.fats_factor}</strong></div>
+      <div><span class="text-gray-400">بداية:</span> <strong>${plan.start_date}</strong></div>
+      <div><span class="text-gray-400">نهاية:</span> <strong>${plan.end_date}</strong></div>
+    </div>
+  `;
+  document.getElementById("plan-popup").classList.add("show");
+}
+
+function loadPlan(index) {
+  const plan = selectedClient.plans[index];
+  document.getElementById("calorie-mod").value = plan.deficit_or_surplus;
+  document.getElementById("protein-factor").value = plan.protein_factor;
+  document.getElementById("fat-factor").value = plan.fats_factor;
+  document.getElementById("plan-start-date").value = plan.start_date;
+  document.getElementById("plan-end-date").value = plan.end_date;
+  document.getElementById("calc-bmr").textContent = Math.round(plan.bmr);
+  document.getElementById("calc-tdee").textContent = Math.round(plan.tdee);
+  document.getElementById("calc-target-calories").textContent = Math.round(plan.calories_target);
+  updateCalculations();
+}
+
+function deletePlan(index) {
+  if(!confirm("هل أنت متأكد من حذف هذه الخطة؟")) return;
+  selectedClient.plans.splice(index, 1);
+  renderPlansTable(selectedClient.plans);
+}
+
+function activateClient(id) {
+  const client = MOCK_CLIENTS.find(c => c.id === id);
+  if(client) { client.user_status = "active"; populateClientSelectors(); }
+}
+
+// ============ CALCULATIONS ============
+function updateCalculations() {
+  const weight = parseFloat(document.getElementById("client-weight").value) || 0;
+  const height = parseFloat(document.getElementById("client-height").value) || 0;
+  const age = parseFloat(document.getElementById("client-age").value) || 0;
+  const gender = document.getElementById("client-gender").value;
+  const activityMult = parseFloat(document.getElementById("client-activity").value) || 1.2;
+  const calMod = parseFloat(document.getElementById("calorie-mod").value) || 0;
+  const protFactor = parseFloat(document.getElementById("protein-factor").value) || 2;
+  const fatFactor = parseFloat(document.getElementById("fat-factor").value) || 0.8;
+
+  let bmr = 0;
+  if(weight && height && age) {
+    if(gender === "male") { bmr = 10*weight + 6.25*height - 5*age + 5; }
+    else { bmr = 10*weight + 6.25*height - 5*age - 161; }
+  }
+  const tdee = bmr * activityMult;
+  const targetCal = tdee + calMod;
+  const targetProt = weight * protFactor;
+  const targetFat = weight * fatFactor;
+  const targetCarbs = Math.max(0, (targetCal - targetProt*4 - targetFat*9) / 4);
+
+  document.getElementById("calc-bmr").textContent = Math.round(bmr) || "—";
+  document.getElementById("calc-tdee").textContent = Math.round(tdee) || "—";
+  document.getElementById("calc-target-calories").textContent = Math.round(targetCal) || "—";
+
+  targetMacros = { cal: Math.round(targetCal), prot: Math.round(targetProt), carbs: Math.round(targetCarbs), fats: Math.round(targetFat) };
+
+  updateSummary();
+}
+
+function updatePlanTotals() {
+  let totalCal=0, totalProt=0, totalCarbs=0, totalFats=0;
+  document.querySelectorAll(".meal-card").forEach(card => {
+    let mealCal=0;
+    card.querySelectorAll(".food-row").forEach(row => {
+      mealCal += parseFloat(row.querySelector(".calories-text").textContent) || 0;
+      totalProt += parseFloat(row.querySelector(".protein-text").textContent) || 0;
+      totalCarbs += parseFloat(row.querySelector(".carbs-text").textContent) || 0;
+      totalFats += parseFloat(row.querySelector(".fats-text").textContent) || 0;
+    });
+    totalCal += mealCal;
+    const mealTotalEl = card.querySelector(".meal-total-calories");
+    if(mealTotalEl) mealTotalEl.textContent = Math.round(mealCal);
+  });
+  planTotals = { cal: Math.round(totalCal), prot: Math.round(totalProt), carbs: Math.round(totalCarbs), fats: Math.round(totalFats) };
+  updateSummary();
+}
+
+function updateSummary() {
+  const t = targetMacros;
+  const p = planTotals;
+  const rem = { cal: t.cal-p.cal, prot: t.prot-p.prot, carbs: t.carbs-p.carbs, fats: t.fats-p.fats };
+
+  renderMacroPills("summary-target-macros", t, "");
+  renderMacroPills("summary-plan-macros", p, "");
+  renderMacroPills("summary-remaining-macros", rem, "remaining");
+}
+
+function renderMacroPills(containerId, macros, mode) {
+  const el = document.getElementById(containerId);
+  const isRem = mode === "remaining";
+  function color(val) {
+    if(!isRem) return "#e6edf3";
+    if(Math.abs(val) < 50) return "#10b981";
+    if(val < 0) return "#ef4444";
+    return "#f59e0b";
+  }
+  el.innerHTML = `
+    <div class="flex gap-2 flex-wrap text-xs">
+      <div class="macro-pill"><span>كالوري</span><span style="color:${color(macros.cal)}">${macros.cal}</span></div>
+      <div class="macro-pill"><span>بروتين</span><span style="color:#60a5fa">${macros.prot}g</span></div>
+      <div class="macro-pill"><span>كارب</span><span style="color:#34d399">${macros.carbs}g</span></div>
+      <div class="macro-pill"><span>دهون</span><span style="color:#f87171">${macros.fats}g</span></div>
+    </div>
+  `;
+}
+
+// ============ MEAL BUILDER ============
+function addMeal() {
+  const template = document.getElementById("meal-card-template");
+  const clone = template.content.cloneNode(true);
+  document.getElementById("meals-container").appendChild(clone);
+}
+
+function addFoodRow(container) {
+  const template = document.getElementById("food-row-template");
+  const clone = template.content.cloneNode(true);
+  const row = clone.querySelector("tr");
+  // Setup search dropdown
+  const searchInput = clone.querySelector(".food-search-input");
+  const dropdownList = clone.querySelector(".food-dropdown-list");
+  const hiddenInput = clone.querySelector(".food-selector");
+
+  searchInput.addEventListener("input", () => {
+    const q = searchInput.value.toLowerCase();
+    const filtered = MOCK_FOODS.filter(f => f.name.includes(q) || f.name.toLowerCase().includes(q));
+    renderFoodDropdown(dropdownList, filtered, searchInput, hiddenInput, row);
+    dropdownList.classList.toggle("show", filtered.length > 0 && q.length > 0);
+  });
+  searchInput.addEventListener("focus", () => {
+    if(searchInput.value.length > 0) dropdownList.classList.add("show");
+  });
+  document.addEventListener("click", (e) => {
+    if(!searchInput.contains(e.target) && !dropdownList.contains(e.target)) dropdownList.classList.remove("show");
+  });
+
+  container.appendChild(clone);
+}
+
+function renderFoodDropdown(list, foods, input, hidden, row) {
+  list.innerHTML = "";
+  foods.slice(0,8).forEach(f => {
+    const div = document.createElement("div");
+    div.className = "dropdown-item";
+    div.textContent = f.name;
+    div.addEventListener("click", () => {
+      input.value = f.name;
+      hidden.value = f.id;
+      list.classList.remove("show");
+      updateFoodRow(row);
+    });
+    list.appendChild(div);
+  });
+}
+
+function updateFoodRow(row) {
+  const foodId = row.querySelector(".food-selector").value;
+  const food = MOCK_FOODS.find(f => f.id === foodId);
+  const qty = parseFloat(row.querySelector(".quantity-input").value) || 0;
+  const unitSelect = row.querySelector(".unit-selector");
+  const selectedOption = unitSelect.options[unitSelect.selectedIndex];
+  const factor = parseFloat(selectedOption?.dataset?.factor) || 1;
+  const totalGrams = qty * factor;
+
+  row.querySelector(".calories-text").textContent = food ? Math.round(food.caloriesPerUnit * totalGrams) : "0";
+  row.querySelector(".protein-text").textContent = food ? (food.proteinPerUnit * totalGrams).toFixed(1) : "0";
+  row.querySelector(".carbs-text").textContent = food ? (food.carbsPerUnit * totalGrams).toFixed(1) : "0";
+  row.querySelector(".fats-text").textContent = food ? (food.fatsPerUnit * totalGrams).toFixed(1) : "0";
+  updatePlanTotals();
+}
+
+// ============ CARDIO & WORKOUT ============
+function addCardio() {
+  const template = document.getElementById("cardio-card-template");
+  const clone = template.content.cloneNode(true);
+  document.getElementById("cardio-container").appendChild(clone);
+}
+
+function addCardioRow(container) {
+  const template = document.getElementById("cardio-row-template");
+  const clone = template.content.cloneNode(true);
+  container.appendChild(clone);
+}
+
+function addWorkout() {
+  const template = document.getElementById("workout-card-template");
+  const clone = template.content.cloneNode(true);
+  document.getElementById("workout-container").appendChild(clone);
+}
+
+function addWorkoutRow(container) {
+  const template = document.getElementById("workout-row-template");
+  const clone = template.content.cloneNode(true);
+  container.appendChild(clone);
+}
+
+// ============ EVENT BINDING ============
+function bindEvents() {
+  // Client selectors
+  document.getElementById("active-clients-selector").addEventListener("change", e => selectClient(e.target.value));
+  document.getElementById("mobile-clients-selector").addEventListener("change", e => selectClient(e.target.value));
+
+  // Calculator inputs
+  document.getElementById("calculator-section").addEventListener("input", e => {
+    if(e.target.matches("input, select")) updateCalculations();
+  });
+
+  // Add meal
+  document.getElementById("add-meal-btn").addEventListener("click", addMeal);
+
+  // Meals container events (delegation)
+  document.getElementById("meals-container").addEventListener("click", e => {
+    const addFoodBtn = e.target.closest(".add-food-btn");
+    const removeMealBtn = e.target.closest(".remove-meal-btn");
+    const removeFoodBtn = e.target.closest(".remove-food-btn");
+
+    if(addFoodBtn) {
+      const container = addFoodBtn.closest(".meal-card").querySelector(".food-items-container");
+      addFoodRow(container);
+    }
+    if(removeMealBtn) { removeMealBtn.closest(".meal-card").remove(); updatePlanTotals(); }
+    if(removeFoodBtn) { removeFoodBtn.closest(".food-row").remove(); updatePlanTotals(); }
+  });
+
+  document.getElementById("meals-container").addEventListener("input", e => {
+    if(e.target.classList.contains("quantity-input") || e.target.classList.contains("unit-selector")) {
+      updateFoodRow(e.target.closest(".food-row"));
+    }
+  });
+  document.getElementById("meals-container").addEventListener("change", e => {
+    if(e.target.classList.contains("unit-selector")) updateFoodRow(e.target.closest(".food-row"));
+  });
+
+  // Cardio
+  document.getElementById("add-cardio-btn").addEventListener("click", addCardio);
+  document.getElementById("cardio-container").addEventListener("click", e => {
+    if(e.target.closest(".add-cardio-item-btn")) {
+      addCardioRow(e.target.closest(".cardio-card").querySelector(".cardio-items-container"));
+    }
+    if(e.target.closest(".remove-cardio-plan-btn")) e.target.closest(".cardio-card").remove();
+    if(e.target.closest(".remove-cardio-btn")) e.target.closest(".cardio-row").remove();
+  });
+
+  // Workout
+  document.getElementById("add-workout-btn").addEventListener("click", addWorkout);
+  document.getElementById("workout-container").addEventListener("click", e => {
+    if(e.target.closest(".add-workout-item-btn")) {
+      addWorkoutRow(e.target.closest(".workout-card").querySelector(".workout-items-container"));
+    }
+    if(e.target.closest(".remove-workout-plan-btn")) e.target.closest(".workout-card").remove();
+    if(e.target.closest(".remove-workout-btn")) e.target.closest(".workout-row").remove();
+  });
+
+  // Save plan
+  document.getElementById("save-plan-btn").addEventListener("click", () => {
+    if(!selectedClient) return;
+    const startDate = document.getElementById("plan-start-date").value;
+    const endDate = document.getElementById("plan-end-date").value;
+    if(!startDate || !endDate) {
+      showError("يرجى تحديد تاريخ البداية والنهاية", "error");
+      return;
+    }
+    const bmr = parseFloat(document.getElementById("calc-bmr").textContent) || 0;
+    const tdee = parseFloat(document.getElementById("calc-tdee").textContent) || 0;
+    const targetCal = parseFloat(document.getElementById("calc-target-calories").textContent) || 0;
+    selectedClient.plans.unshift({
+      id: "p" + Date.now(), start_date: startDate, end_date: endDate,
+      bmr, tdee, calories_target: targetCal,
+      protein_factor: parseFloat(document.getElementById("protein-factor").value),
+      fats_factor: parseFloat(document.getElementById("fat-factor").value),
+      deficit_or_surplus: parseFloat(document.getElementById("calorie-mod").value),
+    });
+    renderPlansTable(selectedClient.plans);
+    showError("تم حفظ الخطة بنجاح ✅", "success");
+  });
+
+  // Popups
+  document.getElementById("close-plan-popup").addEventListener("click", () => {
+    document.getElementById("plan-popup").classList.remove("show");
+  });
+  document.getElementById("plan-popup").addEventListener("click", e => {
+    if(e.target === e.currentTarget) e.currentTarget.classList.remove("show");
+  });
+
+  document.getElementById("open-suspended-btn").addEventListener("click", () => {
+    document.getElementById("suspended-modal").classList.remove("hidden");
+    document.getElementById("suspended-modal").style.display = "flex";
+  });
+  document.getElementById("close-suspended-modal").addEventListener("click", () => {
+    document.getElementById("suspended-modal").classList.add("hidden");
+    document.getElementById("suspended-modal").style.display = "";
+  });
+
+  // Mobile menu
+  document.getElementById("mobile-menu-btn").addEventListener("click", () => {
+    document.getElementById("mobile-menu").classList.toggle("hidden");
+  });
+
+  // Lang switcher
+  function toggleLang() {
+    currentLang = currentLang === "ar" ? "en" : "ar";
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+    document.getElementById("lang-switcher").textContent = currentLang === "ar" ? "EN" : "AR";
+    document.getElementById("lang-switcher-mob").textContent = currentLang === "ar" ? "EN" : "AR";
+    document.getElementById("nav-title").textContent = currentLang === "ar" ? "لوحة تحكم الكوتش" : "Coach Dashboard";
+    document.getElementById("nav-suspended").textContent = currentLang === "ar" ? "العملاء المعطّلين" : "Suspended Clients";
+    document.getElementById("welcome-title").textContent = currentLang === "ar" ? "اختر عميلاً للبدء" : "Select a Client to Start";
+    document.getElementById("welcome-sub").textContent = currentLang === "ar" ? "اختر عميلاً من القائمة أعلاه" : "Select a client from the dropdown above";
+    document.getElementById("lbl-add-meal").textContent = currentLang === "ar" ? "إضافة وجبة" : "Add Meal";
+    document.getElementById("lbl-add-cardio").textContent = currentLang === "ar" ? "إضافة جلسة كارديو" : "Add Cardio Session";
+    document.getElementById("lbl-add-workout").textContent = currentLang === "ar" ? "إضافة جلسة تمرين" : "Add Workout Session";
+    document.getElementById("lbl-save").textContent = currentLang === "ar" ? "حفظ الخطة" : "Save Plan";
+    populateClientSelectors();
+  }
+  document.getElementById("lang-switcher").addEventListener("click", toggleLang);
+  document.getElementById("lang-switcher-mob").addEventListener("click", toggleLang);
+
+  // Profile btn -> back to landing
+  document.getElementById("profile-btn").addEventListener("click", () => {
+    window.location.href = "landing.html";
+  });
+
+  // Details arrow
+  document.querySelector("details").addEventListener("toggle", e => {
+    const arrow = document.getElementById("extra-arrow");
+    if(e.target.open) { arrow.style.transform = "rotate(180deg)"; }
+    else { arrow.style.transform = ""; }
+  });
+}
+
+function showError(msg, type) {
+  const box = document.getElementById("plan-error");
+  box.textContent = msg;
+  box.className = `p-3 rounded-lg text-white mb-4 ${type === "success" ? "bg-emerald-700" : "bg-red-700"}`;
+  box.classList.remove("hidden");
+  setTimeout(() => { box.classList.add("hidden"); }, 3000);
+}
+
+// ============ BOOT ============
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
